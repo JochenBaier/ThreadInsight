@@ -3,7 +3,7 @@
 <!-- Copyright (c) 2026 Jochen Baier -->
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="ThreadInsight.dadb0976-18c6-43b2-9bef-370930341376" Version="0.1.0" Language="en-US" Publisher="Thread::Insight" />
+    <Identity Id="ThreadInsight.dadb0976-18c6-43b2-9bef-370930341376" Version="0.1.1" Language="en-US" Publisher="Jochen Baier" />
     <DisplayName>Thread::Insight</DisplayName>
     <Description xml:space="preserve">A live call-stack viewer for C++ programs: where all threads are now, what they wait for, who wakes whom. Start with Thread::Insight builds the startup project with it, opens the viewer and starts the program. For Debug builds, x64.</Description>
     <MoreInfo>https://github.com/JochenBaier/ThreadInsight</MoreInfo>
