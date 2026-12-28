@@ -1,0 +1,83 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <!-- The Visual Studio extension: switches the hooks on and off for the startup project (and the
+       projects it depends on), and starts the viewer. Build with Visual Studio's MSBuild.exe
+       (the VSSDK targets need it), see build-vsix.cmd. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>ThreadInsight.Vsix</RootNamespace>
+    <AssemblyName>ThreadInsight.Vsix</AssemblyName>
+    <AssemblyTitle>Thread::Insight - Visual Studio extension</AssemblyTitle>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <GeneratePkgDefFile>true</GeneratePkgDefFile>
+    <UseCodebase>true</UseCodebase>
+    <IncludeAssemblyInVSIXContainer>true</IncludeAssemblyInVSIXContainer>
+    <IncludeDebugSymbolsInVSIXContainer>false</IncludeDebugSymbolsInVSIXContainer>
+    <IncludeDebugSymbolsInLocalVSIXDeployment>true</IncludeDebugSymbolsInLocalVSIXDeployment>
+    <CopyBuildOutputToOutputDirectory>true</CopyBuildOutputToOutputDirectory>
+    <CopyOutputSymbolsToOutputDirectory>true</CopyOutputSymbolsToOutputDirectory>
+    <DeployExtension>false</DeployExtension>
+    <VSSDKTargetPlatformRegRootSuffix>Exp</VSSDKTargetPlatformRegRootSuffix>
+    <!-- The viewer built before this (build\bin\ThreadInsight.App\Release\net10.0-windows) and the
+         ready integration folder (src\ThreadInsight.Runtime\build.cmd). -->
+    <ViewerDir>$(MSBuildThisFileDirectory)..\..\build\bin\ThreadInsight.App\Release\net10.0-windows\</ViewerDir>
+    <RuntimeDir>$(MSBuildThisFileDirectory)..\..\build\integration\</RuntimeDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.0.32112.339" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="17.14.2120" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Design" />
+    <!-- The mark in Solution Explorer (ProjectMarks.cs). -->
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <VSCTCompile Include="ThreadInsightPackage.vsct" ResourceName="Menus.ctmenu" />
+    <None Include="source.extension.vsixmanifest" SubType="Designer" />
+    <!-- The hook runtime and the build integration (copied to %LOCALAPPDATA%\ThreadInsight\runtime on load). No .pdb files in the
+         extension, neither the runtime's nor the viewer's: they stay in the build folder. -->
+    <Content Include="$(RuntimeDir)ThreadInsightRuntime.dll;$(RuntimeDir)ThreadInsightRuntime.lib;$(RuntimeDir)ThreadInsightNoHooks.lib;$(RuntimeDir)ThreadInsight.targets;$(RuntimeDir)Set-ThreadInsight.ps1">
+      <Link>runtime\%(Filename)%(Extension)</Link>
+      <IncludeInVSIX>true</IncludeInVSIX>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- The original licence file of each open source part. -->
+    <Content Include="$(ViewerDir)licenses\*.txt">
+      <Link>viewer\licenses\%(Filename)%(Extension)</Link>
+      <IncludeInVSIX>true</IncludeInVSIX>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- ThreadInsight's licence (MIT), shown by the Visual Studio installer. -->
+    <Content Include="$(MSBuildThisFileDirectory)..\..\LICENSE">
+      <Link>LICENSE.txt</Link>
+      <TargetPath>LICENSE.txt</TargetPath>
+      <IncludeInVSIX>true</IncludeInVSIX>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- The extension's picture in Manage Extensions and on the Marketplace (not from ..\icon\Make-Icon.ps1: that draws the program's icon). -->
+    <Content Include="ThreadInsight.png;ThreadInsightPreview.png" IncludeInVSIX="true" />
+    <!-- The viewer: run from the extension's folder. -->
+    <!-- .NET 10: also ThreadInsight.runtimeconfig.json (which runtime, hardware drawing over Remote Desktop) and ThreadInsight.deps.json. -->
+    <Content Include="$(ViewerDir)*.exe;$(ViewerDir)*.dll;$(ViewerDir)*.json;$(ViewerDir)THIRD-PARTY-NOTICES.txt">
+      <Link>viewer\%(Filename)%(Extension)</Link>
+      <IncludeInVSIX>true</IncludeInVSIX>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <!-- The VSSDK's own targets (pkgdef, vsct, the .vsix): an SDK-style project imports them itself, after the SDK's. -->
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">17.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets" Condition="Exists('$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets')" />
+</Project>

@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: chat_iocp
+args: --runtime 60
+# ---- expectations
+has: box (chat::IoThread::run)
+has: chat::IoThread::completed
+has: chat::IoThread::start

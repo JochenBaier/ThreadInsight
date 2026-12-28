@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: deepcatch
+args: --runtime 20
+after: 8
+# ---- expectations
+# A library without hooks catches what cc_work throws, then calls it again deeper on the stack (deepcatch\main.cpp): that call
+# was shown below the one that threw, as cc_work also calls itself. Every count.
+exact: deepcatch.expected

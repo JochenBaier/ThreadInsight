@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: fibers
+args: --runtime 20
+after: 8
+# ---- expectations
+# Fibers (fibers\main.cpp): the program goes through (stacks deleted meanwhile, exceptions on them), and every call is counted
+# once. Two events a call in this list, its start and its end. Below which call one is shown can be another fiber's.
+viewer: --dump-levels 300
+treecount: 1 1 recorded: +2.?000  cc_tick$
+treecount: 1 1 recorded: +1.?200  cc_step$
+treecount: 1 1 recorded: +400  cc_work$
+treecount: 1 1 cc_fail  #\d+ d\d+  x100$

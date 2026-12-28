@@ -1,0 +1,605 @@
+﻿<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<f:RibbonWindow x:Class="ThreadInsight.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="clr-namespace:ThreadInsight.Diagram;assembly=ThreadInsight.Diagram"
+        xmlns:app="clr-namespace:ThreadInsight.App"
+        xmlns:f="urn:fluent-ribbon"
+        Title="Thread::Insight" Icon="ThreadInsight.ico" Width="1280" Height="760" MinWidth="680" MinHeight="400" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True"
+        Background="{DynamicResource Lv.Bg}" Foreground="{DynamicResource Lv.Text}">
+    <f:RibbonWindow.Resources>
+        <!-- The colors: Lv.* of the application's resources (Diagram.Theme.Palette, set by MainWindow.Theme.cs). -->
+
+        <!-- An icon of Windows' icon font (Segoe Fluent Icons on Windows 11, MDL2 on 10). -->
+        <Style x:Key="Icon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+        <!-- A command bar button: flat, highlighted under the mouse, selected while on (toggles). -->
+        <ControlTemplate x:Key="CmdTemplate" TargetType="ButtonBase">
+            <Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+                <ContentPresenter VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Lv.Hover}" />
+                </Trigger>
+                <Trigger Property="ToggleButton.IsChecked" Value="True">
+                    <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Lv.Selected}" />
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Lv.Accent}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Lv.Selected}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <Style x:Key="Cmd" TargetType="Button">
+            <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Template" Value="{StaticResource CmdTemplate}" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Foreground" Value="{DynamicResource Lv.Text}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Margin" Value="1,0" />
+        </Style>
+        <Style x:Key="CmdToggle" TargetType="ToggleButton">
+            <Setter Property="Template" Value="{StaticResource CmdTemplate}" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Foreground" Value="{DynamicResource Lv.Text}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Margin" Value="1,0" />
+        </Style>
+        <!-- The welcome panel's buttons: framed, the first one filled. -->
+        <Style x:Key="CmdFramed" TargetType="Button" BasedOn="{StaticResource Cmd}">
+            <Setter Property="BorderBrush" Value="{DynamicResource Lv.Line}" />
+            <Setter Property="Background" Value="{DynamicResource Lv.Field}" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <!-- The main action: accent filled, white text; under the mouse or pressed a little lighter, the text stays readable
+             (the common template's hover made it pale with white text). -->
+        <ControlTemplate x:Key="CmdPrimaryTemplate" TargetType="Button">
+            <Border x:Name="Frame" CornerRadius="4" BorderThickness="1" MinHeight="28" Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                <ContentPresenter VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Frame" Property="Opacity" Value="0.9" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="Frame" Property="Opacity" Value="0.78" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="Frame" Property="Opacity" Value="0.45" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <Style x:Key="CmdPrimary" TargetType="Button" BasedOn="{StaticResource CmdFramed}">
+            <Setter Property="Template" Value="{StaticResource CmdPrimaryTemplate}" />
+            <Setter Property="Background" Value="{DynamicResource Lv.Accent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Lv.Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Lv.OnAccent}" />
+        </Style>
+        <Style x:Key="BarSeparator" TargetType="Rectangle">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="5,0" />
+            <Setter Property="Fill" Value="{DynamicResource Lv.Line}" />
+        </Style>
+        <!-- A tool window's title bar (as Visual Studio's): its name, its commands on the right. -->
+        <Style x:Key="ToolHeader" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Lv.Bar}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Lv.Line}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="8,2,4,2" />
+            <Setter Property="MinHeight" Value="33" />
+        </Style>
+        <!-- Between panels: a thin line, 5 px to take hold of, the accent under the mouse. -->
+        <Style x:Key="Splitter" TargetType="GridSplitter">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GridSplitter">
+                        <Grid Background="{DynamicResource Lv.Bar}">
+                            <Rectangle x:Name="Line" Width="1" HorizontalAlignment="Center" Fill="{DynamicResource Lv.Line}" />
+                            <Rectangle x:Name="LineAcross" Height="1" VerticalAlignment="Center" Fill="{DynamicResource Lv.Line}" Visibility="Collapsed" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="ResizeDirection" Value="Rows">
+                                <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="LineAcross" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Line" Property="Fill" Value="{DynamicResource Lv.Accent}" />
+                                <Setter TargetName="Line" Property="Width" Value="3" />
+                                <Setter TargetName="LineAcross" Property="Fill" Value="{DynamicResource Lv.Accent}" />
+                                <Setter TargetName="LineAcross" Property="Height" Value="3" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ToolTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource Lv.Text}" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+        </Style>
+    </f:RibbonWindow.Resources>
+
+    <Grid x:Name="Viewport">
+    <DockPanel x:Name="RootPanel">
+        <!-- Fluent reduces groups from right to left in ReduceOrder. Keep Process available as long as possible.
+             Nonbreaking spaces keep the large labels on one line in the compact ribbon. Ctrl+F1 folds it. -->
+        <f:Ribbon x:Name="MainRibbon" DockPanel.Dock="Top" CanUseSimplified="False" IsSimplified="False" CanMinimize="True" AutomaticStateManagement="False"
+                  IsQuickAccessToolBarVisible="False" CanCustomizeQuickAccessToolBar="False" CanCustomizeRibbon="False" IsDefaultContextMenuEnabled="False"
+                  IsMouseWheelScrollingEnabled="False" IsAutomaticCollapseEnabled="False" ContentGapHeight="0" ContentHeight="94">
+            <f:Ribbon.Menu>
+                <f:ApplicationMenu Header="File" KeyTip="F" ResizeMode="None" Background="Transparent" Foreground="{DynamicResource Lv.Text}">
+                    <f:MenuItem x:Name="StartMenu" Header="Start program…" Click="OnStartProgram" ToolTip="Start a program (.exe) and attach from its first call: also one built without Thread::Insight that loads a DLL with it"><f:MenuItem.Icon><d:AppIcon Kind="Folder" /></f:MenuItem.Icon></f:MenuItem>
+                    <Separator />
+                    <f:MenuItem x:Name="AttachMenu" Header="Attach" Click="OnAttach"><f:MenuItem.Icon><d:AppIcon Kind="Attach" Foreground="{DynamicResource Lv.Play}" /></f:MenuItem.Icon></f:MenuItem>
+                    <f:MenuItem x:Name="DetachMenu" Header="Detach" Click="OnDetach" IsEnabled="False"><f:MenuItem.Icon><d:AppIcon Kind="Stop" Foreground="{DynamicResource Lv.Stop}" /></f:MenuItem.Icon></f:MenuItem>
+                    <f:MenuItem x:Name="ResetMenu" Header="Reset" Click="OnReset" IsEnabled="False" ToolTip="Reset the viewer: everything seen so far (boxes, counts) and everything chosen in the window (search, filters, hidden functions) is forgotten. With Auto attach on, the program is attached to again"><f:MenuItem.Icon><d:AppIcon Kind="StartOver" /></f:MenuItem.Icon></f:MenuItem>
+                    <f:MenuItem Header="Refresh the process list" Click="OnRefresh"><f:MenuItem.Icon><d:AppIcon Kind="Refresh" /></f:MenuItem.Icon></f:MenuItem>
+                    <Separator />
+                    <!-- Hidden, as the line below it: to look into a program whose names stay secret. -->
+                    <f:MenuItem Header="Save anonymized…" Visibility="Collapsed" Click="OnStacksSaveAnonymized" ToolTip="The workspace as a text without names of the program (F17, L3), to pass on"><f:MenuItem.Icon><d:AppIcon Kind="Save" /></f:MenuItem.Icon></f:MenuItem>
+                    <Separator Visibility="Collapsed" />
+                    <f:MenuItem Header="Exit" Click="OnExit"><f:MenuItem.Icon><d:AppIcon Kind="Close" /></f:MenuItem.Icon></f:MenuItem>
+                </f:ApplicationMenu>
+            </f:Ribbon.Menu>
+            <f:Ribbon.ToolBarItems>
+                <f:Button x:Name="ThemeButton" Header="Light or dark theme" Click="OnSwitchTheme" KeyTip="L" SizeDefinition="Small, Small, Small">
+                    <f:Button.Icon><d:AppIcon Kind="Theme" Size="16" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                </f:Button>
+                <f:Button Header="Settings" Click="OnSettings" KeyTip="G" SizeDefinition="Small, Small, Small"
+                          ToolTip="Settings — appearance, function display and libraries" Margin="0,0,8,0">
+                    <f:Button.Icon><d:AppIcon Kind="Settings" Size="16" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                </f:Button>
+                <!-- The state at a glance: Running, Waiting, Frozen, Detached, Ended, Failed, Not attached. -->
+                <Border x:Name="StateBadge" CornerRadius="4" Padding="9,1,10,2" Margin="0,0,6,0" VerticalAlignment="Center"
+                        BorderThickness="1" BorderBrush="{DynamicResource Lv.Idle}" Background="{DynamicResource Lv.Panel}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="StateDot" Width="8" Height="8" Fill="{DynamicResource Lv.Idle}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                        <TextBlock x:Name="StateText" Text="Not attached" FontWeight="SemiBold" Foreground="{DynamicResource Lv.Text}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </f:Ribbon.ToolBarItems>
+
+            <f:RibbonTabItem Header="Home" KeyTip="H"
+                             ReduceOrder="ProcessGroup,ProcessGroup,ProcessGroup,SelectionGroup,SelectionGroup,SelectionGroup,LevelsGroup,LevelsGroup,LevelsGroup">
+                <f:RibbonGroupBox x:Name="NavigationGroup" Header="History" Margin="2,0">
+                    <f:RibbonGroupBox.Icon><d:AppIcon Kind="Back" /></f:RibbonGroupBox.Icon>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5,12,5,0">
+                        <f:Button Header="Back" Command="{x:Static app:ViewCommands.Back}" KeyTip="B" SizeDefinition="Small, Small, Small"
+                                  ToolTip="Back: the row selected before (Alt+←, the mouse's back button)">
+                            <f:Button.Icon><d:AppIcon Kind="Back" Size="16" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                        </f:Button>
+                        <f:Button Header="Forward" Command="{x:Static app:ViewCommands.Forward}" KeyTip="N" SizeDefinition="Small, Small, Small"
+                                  ToolTip="Forward again (Alt+→, the mouse's forward button)">
+                            <f:Button.Icon><d:AppIcon Kind="Forward" Size="16" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                        </f:Button>
+                    </StackPanel>
+                </f:RibbonGroupBox>
+                <f:RibbonGroupBox x:Name="ProcessGroup" Header="Process" Margin="2,0">
+                    <f:RibbonGroupBox.Icon><d:AppIcon Kind="Attach" Foreground="{DynamicResource Lv.Play}" /></f:RibbonGroupBox.Icon>
+                    <f:Button x:Name="StartButton" Header="Start…" MinWidth="58" Click="OnStartProgram" KeyTip="V" SizeDefinition="Large, Large, Large" Margin="3,0"
+                              ToolTip="Start a program (.exe) and attach from its first call: also one built without Thread::Insight that loads a DLL with it">
+                        <f:Button.Icon><d:AppIcon Kind="Folder" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                        <f:Button.LargeIcon><d:AppIcon Kind="Folder" Size="30" Foreground="{DynamicResource Lv.Accent}" /></f:Button.LargeIcon>
+                    </f:Button>
+                    <StackPanel VerticalAlignment="Center" Margin="3,0">
+                        <Grid VerticalAlignment="Center" Margin="1,0">
+                            <!-- Looked up again each time it opens. -->
+                            <ComboBox x:Name="ProcessBox" Width="194" DropDownOpened="OnProcessListOpened" TextSearch.TextPath="Text" f:KeyTip.Keys="P" AutomationProperties.Name="Process"
+                                      ToolTip="The programs with Thread::Insight running now (looked up again when the list opens); blue: just started, no calls yet; red: the program shown has ended">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel HorizontalAlignment="Left" ToolTip="{Binding Warning}">
+                                            <d:AppIcon x:Name="ProcessWarning" Kind="Warning" Size="15" Foreground="{DynamicResource Lv.WarnLine}" Margin="0,0,5,0" />
+                                            <TextBlock x:Name="ProcessTail" DockPanel.Dock="Right" Text="{Binding Tail}" />
+                                            <TextBlock x:Name="ProcessText" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Warning}" Value="{x:Null}">
+                                                <Setter TargetName="ProcessWarning" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Ended}" Value="True">
+                                                <Setter TargetName="ProcessText" Property="Foreground" Value="{DynamicResource Lv.Ended}" />
+                                                <Setter TargetName="ProcessTail" Property="Foreground" Value="{DynamicResource Lv.Ended}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Waiting}" Value="True">
+                                                <Setter TargetName="ProcessText" Property="Foreground" Value="{DynamicResource Lv.Waiting}" />
+                                                <Setter TargetName="ProcessTail" Property="Foreground" Value="{DynamicResource Lv.Waiting}" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock x:Name="ProcessHint" Text="Select a process…" Foreground="{DynamicResource Lv.Muted}" IsHitTestVisible="False"
+                                       VerticalAlignment="Center" Margin="9,0,24,0" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,1">
+                            <f:ToggleButton x:Name="WaitBox" Header="Auto attach" Click="OnWaitChanged" KeyTip="W" SizeDefinition="Middle, Middle, Middle"
+                                      ToolTip="Auto attach: attaches to the next program with Thread::Insight that starts (F5 in Visual Studio), from its first call. Stays on: after that program's end it waits for the next start">
+                                <f:ToggleButton.Icon><d:AppIcon Kind="AutoAttach" Foreground="{DynamicResource Lv.Play}" /></f:ToggleButton.Icon>
+                            </f:ToggleButton>
+                            <f:Button x:Name="ResetButton" Header="Reset" Click="OnReset" IsEnabled="False" KeyTip="R" SizeDefinition="Middle, Middle, Middle"
+                                      ToolTip="Reset the viewer: everything seen so far and everything chosen in the window is forgotten. With Auto attach on, the program is attached to again and shows what happens from now on (for a breakpoint: stop there, Reset, continue)">
+                                <f:Button.Icon><d:AppIcon Kind="StartOver" Foreground="{DynamicResource Lv.Slow}" /></f:Button.Icon>
+                            </f:Button>
+                        </StackPanel>
+                    </StackPanel>
+                    <!-- "Detach" while attached (ShowAttached), as wide then: what is right of it stays where it is. -->
+                    <f:ToggleButton x:Name="AttachButton" Header="Attach" Click="OnAttachOrDetach" KeyTip="A" SizeDefinition="Large, Large, Large" Margin="3,0" MinWidth="66"
+                              ToolTip="Attach to the program chosen">
+                        <f:ToggleButton.Icon><d:AppIcon x:Name="AttachIcon" Kind="Attach" Foreground="{DynamicResource Lv.Play}" /></f:ToggleButton.Icon>
+                        <f:ToggleButton.LargeIcon><d:AppIcon x:Name="AttachLargeIcon" Kind="Attach" Size="30" Foreground="{DynamicResource Lv.Play}" /></f:ToggleButton.LargeIcon>
+                    </f:ToggleButton>
+                    <f:ToggleButton x:Name="FreezeButton" Header="Freeze" KeyTip="Z" SizeDefinition="Large, Large, Large" Margin="3,0"
+                              ToolTip="Freeze: keep the page as it is (the program runs on); off: on to the latest">
+                        <f:ToggleButton.Icon><d:AppIcon Kind="Freeze" Foreground="{DynamicResource Lv.Accent}" /></f:ToggleButton.Icon>
+                        <f:ToggleButton.LargeIcon><d:AppIcon Kind="Freeze" Size="30" Foreground="{DynamicResource Lv.Accent}" /></f:ToggleButton.LargeIcon>
+                    </f:ToggleButton>
+                </f:RibbonGroupBox>
+                <f:RibbonGroupBox x:Name="SelectionGroup" Header="Function" Margin="2,0">
+                    <f:RibbonGroupBox.Icon><d:AppIcon Kind="Source" Foreground="{DynamicResource Lv.Accent}" /></f:RibbonGroupBox.Icon>
+                    <f:Button Header="Go&#160;to&#160;source" Command="{x:Static app:ViewCommands.GoToSource}" KeyTip="S" SizeDefinition="Large, Large, Large" Margin="3,0"
+                              ToolTip="Go to source: the selected function in Visual Studio (F12, Enter). An OS call: the application function that makes it">
+                        <f:Button.Icon><d:AppIcon Kind="Source" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                        <f:Button.LargeIcon><d:AppIcon Kind="Source" Size="30" Foreground="{DynamicResource Lv.Accent}" /></f:Button.LargeIcon>
+                    </f:Button>
+                    <StackPanel VerticalAlignment="Center" Margin="3,0">
+                        <f:Button Header="Copy" Command="{x:Static app:ViewCommands.Copy}" KeyTip="C" SizeDefinition="Middle, Middle, Middle"
+                                  ToolTip="Copy the selected function: its name, calls, average time, source, thread and call path (Ctrl+C)">
+                            <f:Button.Icon><d:AppIcon Kind="Copy" Foreground="{DynamicResource Lv.Frozen}" /></f:Button.Icon>
+                        </f:Button>
+                        <f:Button Header="Own box" Command="{x:Static app:ViewCommands.OwnBox}" KeyTip="X" SizeDefinition="Middle, Middle, Middle"
+                                  ToolTip="Show the selected call and its callees in their own box">
+                            <f:Button.Icon><d:AppIcon Kind="OwnBox" Foreground="{DynamicResource Lv.Live}" /></f:Button.Icon>
+                        </f:Button>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center" Margin="3,0">
+                        <f:Button Header="Expand branch" Command="{x:Static app:ViewCommands.ExpandAll}" KeyTip="D" SizeDefinition="Middle, Middle, Middle"
+                                  ToolTip="Expand all below the selected row (one level: →)">
+                            <f:Button.Icon><d:AppIcon Kind="ExpandAll" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                        </f:Button>
+                        <f:Button Header="Collapse branch" Command="{x:Static app:ViewCommands.CollapseAll}" KeyTip="U" SizeDefinition="Middle, Middle, Middle"
+                                  ToolTip="Collapse all below the selected row (one level: ←)">
+                            <f:Button.Icon><d:AppIcon Kind="CollapseAll" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                        </f:Button>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center" Margin="3,0">
+                        <f:Button Header="Hide function everywhere" Command="{x:Static app:ViewCommands.HideFunction}" KeyTip="H" SizeDefinition="Middle, Middle, Middle"
+                                  ToolTip="Hide the selected function and its calls in every box. Show individual functions again under Libraries.">
+                            <f:Button.Icon><d:AppIcon Kind="HideMember" /></f:Button.Icon>
+                        </f:Button>
+                        <f:Button Header="Restore hidden functions" Command="{x:Static app:ViewCommands.RestoreHidden}" KeyTip="T" SizeDefinition="Middle, Middle, Middle"
+                                  ToolTip="Show all hidden functions and classes again">
+                            <f:Button.Icon><d:AppIcon Kind="Restore" /></f:Button.Icon>
+                        </f:Button>
+                    </StackPanel>
+                </f:RibbonGroupBox>
+                <f:RibbonGroupBox x:Name="LevelsGroup" Header="Workspace" Margin="2,0">
+                    <f:RibbonGroupBox.Icon><d:AppIcon Kind="Io" Foreground="{DynamicResource Lv.Accent}" /></f:RibbonGroupBox.Icon>
+                    <StackPanel VerticalAlignment="Center" Margin="3,0">
+                        <f:Button x:Name="ExpandButton" Header="Expand all" Click="OnStacksExpandAll" IsEnabled="False" KeyTip="E" SizeDefinition="Middle, Middle, Middle"
+                                  ToolTip="Expand every level in all boxes">
+                            <f:Button.Icon><d:AppIcon Kind="ExpandAll" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                        </f:Button>
+                        <f:Button x:Name="CollapseButton" Header="Collapse all" Click="OnStacksCollapseAll" IsEnabled="False" KeyTip="O" SizeDefinition="Middle, Middle, Middle"
+                                  ToolTip="Collapse every level in all boxes">
+                            <f:Button.Icon><d:AppIcon Kind="CollapseAll" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                        </f:Button>
+                    </StackPanel>
+                    <f:ToggleButton x:Name="IoPanelButton" Header="I/O" IsEnabled="False" KeyTip="I" SizeDefinition="Large, Large, Large" Margin="3,0"
+                              ToolTip="I/O: what a box reads and writes (files, sockets, pipes, the console), in the panel on the right">
+                        <f:ToggleButton.Icon><d:AppIcon Kind="Io" Foreground="{DynamicResource Lv.Accent}" /></f:ToggleButton.Icon>
+                        <f:ToggleButton.LargeIcon><d:AppIcon Kind="Io" Size="30" Foreground="{DynamicResource Lv.Accent}" /></f:ToggleButton.LargeIcon>
+                    </f:ToggleButton>
+                    <f:Button x:Name="InitExitButton" Header="Static&#160;initialization" Click="OnInitExit" IsEnabled="False" KeyTip="M" SizeDefinition="Large, Large, Large" Margin="3,0"
+                              ToolTip="Static initialization: what ran before main, and after it">
+                        <f:Button.Icon><d:AppIcon Kind="InitExit" Foreground="{DynamicResource Lv.Frozen}" /></f:Button.Icon>
+                        <f:Button.LargeIcon><d:AppIcon Kind="InitExit" Size="30" Foreground="{DynamicResource Lv.Frozen}" /></f:Button.LargeIcon>
+                    </f:Button>
+                </f:RibbonGroupBox>
+            </f:RibbonTabItem>
+            <f:RibbonTabItem Header="Settings" KeyTip="T">
+                <f:RibbonGroupBox>
+                    <f:Button Header="Settings" Click="OnSettings" KeyTip="G" SizeDefinition="Large, Large, Large" Margin="4,0"
+                              ToolTip="Appearance, function display and libraries">
+                        <f:Button.Icon><d:AppIcon Kind="Settings" /></f:Button.Icon>
+                        <f:Button.LargeIcon><d:AppIcon Kind="Settings" Size="30" /></f:Button.LargeIcon>
+                    </f:Button>
+                </f:RibbonGroupBox>
+            </f:RibbonTabItem>
+            <f:RibbonTabItem Header="Help" KeyTip="Y">
+                <f:RibbonGroupBox Header="Help">
+                    <f:Button Header="Workspace&#160;guide" Click="OnHelpStacks" KeyTip="J" SizeDefinition="Large, Large, Large"
+                              ToolTip="Reading the workspace: what the boxes, rows and marks mean">
+                        <f:Button.Icon><d:AppIcon Kind="Help" Foreground="{DynamicResource Lv.Accent}" /></f:Button.Icon>
+                        <f:Button.LargeIcon><d:AppIcon Kind="Help" Size="30" Foreground="{DynamicResource Lv.Accent}" /></f:Button.LargeIcon>
+                    </f:Button>
+                    <f:Button Header="About" Click="OnAbout" KeyTip="Q" SizeDefinition="Large, Large, Large"
+                              ToolTip="About Thread::Insight: the version, and the open source parts">
+                        <f:Button.Icon><d:AppIcon Kind="About" Foreground="{DynamicResource Lv.Frozen}" /></f:Button.Icon>
+                        <f:Button.LargeIcon><d:AppIcon Kind="About" Size="30" Foreground="{DynamicResource Lv.Frozen}" /></f:Button.LargeIcon>
+                    </f:Button>
+                </f:RibbonGroupBox>
+            </f:RibbonTabItem>
+        </f:Ribbon>
+        <Border DockPanel.Dock="Top" Height="1" Margin="0,5,0,0" Background="{DynamicResource Lv.Line}" SnapsToDevicePixels="True" />
+        <!-- Recording: hidden, still there for the checks' options. -->
+        <StackPanel DockPanel.Dock="Top" Visibility="Collapsed">
+            <ToggleButton x:Name="RecordButton" Click="OnRecord" IsEnabled="False" />
+            <MenuItem x:Name="RecordFromStart" IsCheckable="True" />
+        </StackPanel>
+
+        <!-- The status bar. -->
+        <!-- Quiet, as the panels (the bright blue bar all the time); the state is the badge's. -->
+        <Border x:Name="StatusBar" DockPanel.Dock="Bottom" Background="{DynamicResource Lv.Bar}" BorderBrush="{DynamicResource Lv.Line}" BorderThickness="0,1,0,0" Padding="8,3">
+            <DockPanel>
+                <!-- Events lost: for good, also when the viewer caught up (only the tooltip said it). -->
+                <!-- Data not complete (events lost or left out, calls without a row, calls not counted, threads not seen): kept for the session,
+                     whichever boxes are open; a click lists them.
+                     First, so that nothing takes its place in a narrow window. -->
+                <StackPanel DockPanel.Dock="Left" x:Name="LostPanel" Orientation="Horizontal" Background="Transparent" Margin="0,0,12,0" Visibility="Collapsed" Cursor="Hand" MouseLeftButtonUp="OnGapsClicked">
+                    <d:AppIcon Kind="Warning" Size="14" Margin="0,0,5,0" Foreground="{DynamicResource Lv.BadText}" />
+                    <TextBlock x:Name="LostText" Foreground="{DynamicResource Lv.BadText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Right" x:Name="StacksSummary" Foreground="{DynamicResource Lv.Muted}" Margin="16,0,0,0" />
+                <!-- The selected row: its function and source. -->
+                <TextBlock DockPanel.Dock="Right" x:Name="SelectionText" FontWeight="SemiBold" Foreground="{DynamicResource Lv.Accent}" Margin="16,0,0,0" MaxWidth="520" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="StatusText" Text="Not attached." Foreground="{DynamicResource Lv.Text}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="ReplayBar" DockPanel.Dock="Top" Visibility="Collapsed" Padding="8,4" Background="{DynamicResource Lv.ReplayBg}" BorderBrush="{DynamicResource Lv.ReplayLine}" BorderThickness="0,0,0,1">
+            <StackPanel>
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Style="{StaticResource Cmd}" Click="OnReplayToStart" ToolTip="To the start"><TextBlock Style="{StaticResource Icon}" Text="&#xE892;" Margin="0" /></Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource Cmd}" Click="OnReplayStepBack" ToolTip="Back to the step before on the trail"><TextBlock Style="{StaticResource Icon}" Text="&#xE76B;" Margin="0" /></Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource Cmd}" Click="OnReplayPlay" MinWidth="70"
+                        ToolTip="Step after step along the trail at an even pace (the time nothing happens is skipped)">
+                    <TextBlock x:Name="ReplayPlayButton" Text="▶ Play" />
+                </Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource Cmd}" Click="OnReplayStep" ToolTip="The next step on the trail, at the detail chosen: the followed thread's next call; when it waits, on in the thread it woke, else in the thread that does something next"><TextBlock Style="{StaticResource Icon}" Text="&#xE76C;" Margin="0" /></Button>
+                <Rectangle DockPanel.Dock="Left" Style="{StaticResource BarSeparator}" />
+                <Button DockPanel.Dock="Left" Style="{StaticResource Cmd}" Click="OnReplayInto" ToolTip="Step into (F11): the thread's next call, also inside the call it is at (own and OS functions, at any depth)"><TextBlock Text="↓ Into" /></Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource Cmd}" Click="OnReplayOver" ToolTip="Step over (F10): the thread's next call after the call it is at has returned; what that call calls is passed"><TextBlock Text="↷ Over" /></Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource Cmd}" Click="OnReplayOut" ToolTip="Step out (Shift+F11): the thread's next call after the function it is in has returned"><TextBlock Text="↑ Out" /></Button>
+                <Button DockPanel.Dock="Left" Style="{StaticResource Cmd}" Click="OnReplayHandOver" ToolTip="On to where the thread next has to do with another: its next signal that wakes one, or its next wait"><TextBlock Text="⇥ Hand-over" /></Button>
+                <TextBlock DockPanel.Dock="Left" Text="step:" VerticalAlignment="Center" Margin="10,0,4,0" />
+                <ComboBox DockPanel.Dock="Left" x:Name="ReplayStepKind" Width="120" SelectedIndex="0" SelectionChanged="OnReplayDetail" VerticalAlignment="Center">
+                    <ComboBoxItem Content="main calls" ToolTip="The thread's own calls that are not inside another own call (its entry and loop aside), the signals that wake a thread, its waits" />
+                    <ComboBoxItem Content="own calls" ToolTip="Every call of an own function, the signals that wake a thread, the waits" />
+                    <ComboBoxItem Content="all calls" ToolTip="Every call of an own function and of an OS function it calls (not library code)" />
+                </ComboBox>
+                <CheckBox DockPanel.Dock="Left" x:Name="ReplayBeforeMain" Content="Before main()" Click="OnReplayBeforeMain" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{DynamicResource Lv.Text}"
+                          ToolTip="The steps also go through what ran before the program's main function (global objects, the runtime's start). Off: they begin at main" />
+                <TextBlock DockPanel.Dock="Left" Text="play:" VerticalAlignment="Center" Margin="10,0,4,0" />
+                <ComboBox DockPanel.Dock="Left" x:Name="ReplaySpeed" Width="100" SelectedIndex="1" VerticalAlignment="Center">
+                    <ComboBoxItem Content="1 step/s" Tag="1" />
+                    <ComboBoxItem Content="2 steps/s" Tag="2" />
+                    <ComboBoxItem Content="4 steps/s" Tag="4" />
+                    <ComboBoxItem Content="10 steps/s" Tag="10" />
+                </ComboBox>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Cmd}" Click="OnCloseReplay" Margin="8,0,0,0"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE711;" /><TextBlock Text="Close replay" /></StackPanel></Button>
+                <CheckBox DockPanel.Dock="Right" x:Name="ReplayLanes" Content="Threads over time" Click="OnReplayLanes" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource Lv.Text}"
+                          ToolTip="One lane per thread over the whole recording: green where it ran calls, orange where it waited for another thread, blue for I/O, grey asleep; arrows from the thread whose signal woke another. Click: that moment; wheel: zoom; drag: move; double-click: all of it" />
+                <TextBlock DockPanel.Dock="Right" x:Name="ReplayTime" VerticalAlignment="Center" Margin="8,0,0,0" FontFamily="Consolas" />
+                <Slider x:Name="ReplaySlider" VerticalAlignment="Center" Margin="12,0,0,0" ValueChanged="OnReplaySlider" IsMoveToPointEnabled="True" />
+            </DockPanel>
+            <TextBlock x:Name="ReplayCaption" Margin="2,5,0,1" FontSize="13" Foreground="{DynamicResource Lv.ReplayText}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Border>
+        <Border x:Name="LanesPanel" DockPanel.Dock="Top" Visibility="Collapsed" BorderBrush="{DynamicResource Lv.ReplayLine}" BorderThickness="0,0,0,1">
+            <ScrollViewer MaxHeight="244" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <d:TimelineView x:Name="Lanes" />
+            </ScrollViewer>
+        </Border>
+        <!-- The viewer can't keep up with the program (DrainNumbers.Overloaded: behind, or its updates come seldom): amber, until the page caught up. -->
+        <Border x:Name="OverloadBanner" DockPanel.Dock="Top" Visibility="Collapsed" Padding="10,5" BorderThickness="0,0,0,1"
+                Background="{DynamicResource Lv.WarnBg}" BorderBrush="{DynamicResource Lv.WarnLine}">
+            <TextBlock x:Name="OverloadText" TextWrapping="Wrap" Foreground="{DynamicResource Lv.WarnText}" />
+        </Border>
+        <!-- The .exe itself has no Thread::Insight (OwnCode), only a DLL or library of it: why its functions are missing. Until it is closed. -->
+        <Border x:Name="PlainExeBanner" DockPanel.Dock="Top" Visibility="Collapsed" Padding="10,5" BorderThickness="0,0,0,1"
+                Background="{DynamicResource Lv.WarnBg}" BorderBrush="{DynamicResource Lv.WarnLine}">
+            <DockPanel>
+                <d:AppIcon DockPanel.Dock="Left" Kind="Warning" Size="16" Margin="0,1,7,0" VerticalAlignment="Top" Foreground="{DynamicResource Lv.WarnLine}" />
+                <Button DockPanel.Dock="Right" Click="OnPlainExeClosed" Margin="12,0,0,0" Padding="4" VerticalAlignment="Top" Background="Transparent" BorderThickness="0"
+                        ToolTip="Close (not shown again for this program)" AutomationProperties.Name="Close">
+                    <d:AppIcon Kind="Close" Size="12" Foreground="{DynamicResource Lv.WarnText}" />
+                </Button>
+                <TextBlock x:Name="PlainExeText" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Lv.WarnText}" />
+            </DockPanel>
+        </Border>
+        <Border x:Name="ExitBanner" DockPanel.Dock="Top" Visibility="Collapsed" Padding="10,5" BorderThickness="0,0,0,1"
+                Background="{DynamicResource Lv.BadBg}" BorderBrush="{DynamicResource Lv.BadLine}">
+            <TextBlock x:Name="ExitText" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Lv.BadText}" />
+        </Border>
+
+        <!-- On the left the threads (who started whom) above the libraries, the parallel stacks right of them. -->
+        <Grid x:Name="PanelsGrid">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ExplorerColumn" Width="320" MinWidth="0" />
+                <ColumnDefinition x:Name="SplitterColumn" Width="5" />
+                <ColumnDefinition x:Name="WorkspaceColumn" Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="LibrariesPanel" Grid.Column="0" Background="{DynamicResource Lv.Panel}" BorderThickness="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition x:Name="OverviewRow" Height="3*" MinHeight="40" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition x:Name="LibrariesRow" Height="*" MinHeight="70" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Style="{StaticResource ToolHeader}">
+                        <DockPanel>
+                            <!-- As all fold controls: v opens, > folds; doubled: all of them. -->
+                            <Button x:Name="ThreadsCollapseAll" IsEnabled="False" DockPanel.Dock="Right" Style="{StaticResource Cmd}" Click="OnThreadsCollapseAll" ToolTip="Collapse all">
+                                <d:AppIcon Kind="CollapseAll" Size="16" />
+                            </Button>
+                            <Button x:Name="ThreadsExpandAll" IsEnabled="False" DockPanel.Dock="Right" Style="{StaticResource Cmd}" Click="OnThreadsExpandAll" ToolTip="Expand all">
+                                <d:AppIcon Kind="ExpandAll" Size="16" />
+                            </Button>
+                            <TextBlock x:Name="ThreadsHeader" Style="{StaticResource ToolTitle}" Text="Threads"
+                                       ToolTip="The thread kinds, under the kind that started them. A click selects a thread and goes to its box; the eye shows or hides the box; the arrows fold a branch" />
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Row="1" Margin="6,6,6,2" Background="{DynamicResource Lv.Field}" BorderBrush="{DynamicResource Lv.FieldLine}" BorderThickness="1" CornerRadius="4">
+                        <DockPanel>
+                            <d:AppIcon DockPanel.Dock="Left" Kind="Filter" Size="14" Margin="7,0,3,0" Foreground="{DynamicResource Lv.Muted}" />
+                            <!-- Clears the filter (Esc too). -->
+                            <Button x:Name="ThreadsFilterClear" DockPanel.Dock="Right" Style="{StaticResource Cmd}" Click="OnThreadsFilterClear" ToolTip="Clear the filter (Esc)"
+                                    Padding="4,1" MinHeight="0" Margin="0,1,2,1" Visibility="Collapsed">
+                                <d:AppIcon Kind="Close" Size="12" />
+                            </Button>
+                            <Grid>
+                                <TextBlock Text="Filter threads" Foreground="{DynamicResource Lv.Muted}" VerticalAlignment="Center" Margin="3,0" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=ThreadsFilter}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox x:Name="ThreadsFilter" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Lv.Text}" CaretBrush="{DynamicResource Lv.Text}"
+                                         VerticalAlignment="Center" Padding="0,3" TextChanged="OnThreadsFilter" PreviewKeyDown="OnThreadsFilterKey"
+                                         ToolTip="Only the thread kinds with this in their name (and the kinds that started them)" />
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                    <ScrollViewer x:Name="OverviewScroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="4,2,0,0">
+                        <d:ThreadOverview x:Name="Overview" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                    </ScrollViewer>
+                    <!-- The filter left no thread: said, with a way back (the panel was blank). -->
+                    <StackPanel x:Name="ThreadsNoMatch" Grid.Row="2" Margin="14,12,8,0" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <TextBlock Text="No thread matches the filter" Foreground="{DynamicResource Lv.Muted}" Margin="0,0,0,6" />
+                        <Button Style="{StaticResource Cmd}" Click="OnThreadsFilterClear" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal"><d:AppIcon Kind="Close" Margin="0,0,6,0" /><TextBlock Text="Clear filter" /></StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <GridSplitter Grid.Row="3" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Style="{StaticResource Splitter}" />
+                    <!-- Header and list in one row: the splitter resizes the rows next to it, and with the header in a row of
+                         its own, dragging up made the header taller instead of the list. -->
+                    <DockPanel Grid.Row="4">
+                        <Border DockPanel.Dock="Top" Style="{StaticResource ToolHeader}" BorderThickness="0,0,0,1">
+                            <TextBlock x:Name="LibrariesHeader" Style="{StaticResource ToolTitle}" Text="Libraries"
+                                       ToolTip="The libraries the program calls (unchecked at first). Unchecked: its code is not on the parallel stacks; the program's own functions it calls, and the OS calls, stay" />
+                        </Border>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="LibraryList" Margin="8,4" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </Border>
+            <GridSplitter x:Name="ExplorerSplitter" Grid.Column="1" HorizontalAlignment="Stretch" ResizeDirection="Columns" Style="{StaticResource Splitter}" DragCompleted="OnPanelDragged" />
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="StacksColumn" Width="*" />
+                    <ColumnDefinition x:Name="EndpointsSplitterColumn" Width="0" />
+                    <ColumnDefinition x:Name="EndpointsColumn" Width="0" />
+                </Grid.ColumnDefinitions>
+                <!-- A box's I/O, docked on the right: the call it shows stays visible left of it. -->
+                <GridSplitter x:Name="EndpointsSplitter" Grid.RowSpan="3" Grid.Column="1" HorizontalAlignment="Stretch" ResizeDirection="Columns" Style="{StaticResource Splitter}" DragCompleted="OnPanelDragged" Visibility="Collapsed" />
+                <Border x:Name="EndpointsHost" Grid.RowSpan="3" Grid.Column="2" BorderBrush="{DynamicResource Lv.Line}" BorderThickness="0" />
+                <Border Style="{StaticResource ToolHeader}">
+                    <TextBlock Style="{StaticResource ToolTitle}" Text="Workspace"
+                               ToolTip="The boxes of the threads whose eye is on in the list on the left" />
+                </Border>
+                <!-- The search belongs to the call stack column. Keep it visible when the stacks scroll. On the right;
+                     in a narrow workspace it takes three quarters of it. -->
+                <Grid Grid.Row="1" Margin="16,6,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="3*" MaxWidth="340" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="1" Background="{DynamicResource Lv.Field}" BorderBrush="{DynamicResource Lv.FieldLine}" BorderThickness="1" CornerRadius="4">
+                        <DockPanel>
+                            <d:AppIcon DockPanel.Dock="Left" Kind="Search" Size="14" Margin="7,0,3,0" Foreground="{DynamicResource Lv.Muted}" />
+                            <!-- The match after and before inside the field. -->
+                            <Button x:Name="StacksSearchNext" IsEnabled="False" DockPanel.Dock="Right" Style="{StaticResource Cmd}" Click="OnStacksSearchNext" ToolTip="The next match (Enter)" Padding="4,1" MinHeight="0" Margin="0,1,2,1">
+                                <d:AppIcon Kind="Down" Size="14" />
+                            </Button>
+                            <Button x:Name="StacksSearchPrevious" IsEnabled="False" DockPanel.Dock="Right" Style="{StaticResource Cmd}" Click="OnStacksSearchPrevious" ToolTip="The match before (Shift+Enter)" Padding="4,1" MinHeight="0" Margin="0,1,0,1">
+                                <d:AppIcon Kind="Up" Size="14" />
+                            </Button>
+                            <Button x:Name="StacksSearchClear" DockPanel.Dock="Right" Style="{StaticResource Cmd}" Click="OnStacksSearchClear" ToolTip="Clear the search (Esc)"
+                                    Padding="4,1" MinHeight="0" Margin="0,1,0,1" Visibility="Collapsed">
+                                <d:AppIcon Kind="Close" Size="12" />
+                            </Button>
+                            <TextBlock DockPanel.Dock="Right" x:Name="StacksSearchStatus" MaxWidth="90" TextTrimming="CharacterEllipsis" Text="" ToolTip="The match shown and how many there are in the workspace; +N: threads with matches but no box (Enter or ↓ adds them)" Foreground="{DynamicResource Lv.Muted}" VerticalAlignment="Center" Margin="4,0,6,0" />
+                            <Grid>
+                                <TextBlock Text="Search functions (Enter)" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Lv.Muted}" VerticalAlignment="Center" Margin="3,0" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=StacksSearch}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox x:Name="StacksSearch" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Lv.Text}" CaretBrush="{DynamicResource Lv.Text}"
+                                         VerticalAlignment="Center" Padding="0,3" TextChanged="OnStacksSearchChanged" PreviewKeyDown="OnStacksSearchKey"
+                                         ToolTip="Search (Ctrl+F): functions and classes with this text in their name (not case-sensitive). The matches are opened and marked; Enter, F3 or ↓ goes to the next (also in threads without a box: it is added), Shift+Enter, Shift+F3 or ↑ to the one before, Esc clears" />
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+                <ScrollViewer x:Name="StacksScroll" Grid.Row="2" ScrollChanged="OnStacksScrolled" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource Lv.Page}">
+                    <d:ParallelStacksView x:Name="Stacks" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                </ScrollViewer>
+                <!-- No program attached (and none shown): what to do. Recording stays hidden. -->
+                <ScrollViewer x:Name="WelcomePanel" Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Center" Background="{DynamicResource Lv.Page}">
+                    <Border x:Name="WelcomeCard" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Margin="24" Padding="28,22,28,24"
+                            Background="{DynamicResource Lv.Panel}" BorderBrush="{DynamicResource Lv.Line}" BorderThickness="1" CornerRadius="6">
+                        <StackPanel>
+                            <TextBlock x:Name="WelcomeTitle" Text="No program attached" TextWrapping="Wrap" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock x:Name="WelcomeText" Foreground="{DynamicResource Lv.Muted}" TextWrapping="Wrap" Margin="0,6,0,18"
+                                       Text="Attach to a running program built with Thread::Insight, or wait for the next one to start (F5 in Visual Studio)." />
+                            <WrapPanel Orientation="Horizontal" Margin="0,-4,0,-4">
+                                <Button Margin="0,4,8,4" x:Name="WelcomeAttach" Style="{StaticResource CmdPrimary}" Click="OnAttach">
+                                    <DockPanel><d:AppIcon Kind="Attach" Foreground="{DynamicResource Lv.Play}" Margin="0,0,8,0" /><TextBlock x:Name="WelcomeAttachText" Text="Attach" TextTrimming="CharacterEllipsis" /></DockPanel>
+                                </Button>
+                                <Button Margin="0,4,8,4" x:Name="WelcomeWait" Style="{StaticResource CmdFramed}" Click="OnWelcomeWait">
+                                    <StackPanel Orientation="Horizontal"><d:AppIcon Kind="AutoAttach" Foreground="{DynamicResource Lv.Play}" Margin="0,0,8,0" /><TextBlock x:Name="WelcomeWaitText" Text="Auto attach" /></StackPanel>
+                                </Button>
+                                <Button Margin="0,4,8,4" Style="{StaticResource CmdFramed}" Click="OnStartProgram">
+                                    <StackPanel Orientation="Horizontal"><d:AppIcon Kind="Folder" Margin="0,0,8,0" /><TextBlock Text="Start program…" /></StackPanel>
+                                </Button>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </DockPanel>
+    </Grid>
+</f:RibbonWindow>

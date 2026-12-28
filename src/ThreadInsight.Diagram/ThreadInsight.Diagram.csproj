@@ -1,0 +1,19 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- .NET 10 for the viewer; net48 too, so the same control can be hosted in a VS 2022 tool window later. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-windows;net48</TargetFrameworks>
+    <AssemblyName>ThreadInsight.Diagram</AssemblyName>
+    <AssemblyTitle>Thread::Insight - workspace</AssemblyTitle>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThreadInsight.Core\ThreadInsight.Core.csproj" />
+  </ItemGroup>
+
+</Project>

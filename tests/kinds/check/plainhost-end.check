@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: plainhost
+args: --runtime 4
+after: 10
+# ---- expectations
+# A program without Thread::Insight of its own, its thread that loads the DLL calls into it again and again: the DLL's global
+# object, made and gone.
+has: init/exit of filter, before main (1):
+has: dynamic initializer for 'g_weights'  x1
+has: init/exit of filter, after main (1):
+has: dynamic atexit destructor for 'g_weights'  x1
+not: row   filter::Weights::~Weights

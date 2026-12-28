@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: initexit
+args: --plugin --runtime 3
+after: 10
+# ---- expectations
+# A DLL that main loads (LoadLibrary): its global object is made below main and is in "Static initialization" all the same,
+# beside the program's own.
+has: init/exit of initexit, before main (5):
+has: init/exit of filter, before main (1):
+has: dynamic initializer for 'g_weights'  x1
+has: init/exit of filter, after main (1):

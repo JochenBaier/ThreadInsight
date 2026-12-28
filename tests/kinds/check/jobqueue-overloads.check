@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: jobqueue
+args: --clerks --overloads --runtime 60
+# ---- expectations
+# The four prints are overloads of one name: still four ways.
+has: app::Clerk::Print(Text)
+has: app::Clerk::Print(Image)
+has: app::Clerk::Print(Table)
+has: app::Clerk::Print(Label)

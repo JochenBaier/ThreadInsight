@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">From events to a box</title>
+<desc id="d">The events of two threads of one kind become stacks, then one merged call tree, shown as a box.</desc>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="469" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+<text x="20" y="34" font-size="16" fill="#15803d" font-weight="600">1  Events</text>
+<text x="20" y="64" font-size="14" fill="#1f2937" font-weight="600">Thread 12</text>
+<rect x="20" y="74" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="91" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">in</text>
+<text x="72" y="91" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">Worker::run</text>
+<rect x="20" y="99" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="116" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">in</text>
+<text x="86" y="116" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">take</text>
+<rect x="20" y="124" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="141" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">out</text>
+<text x="86" y="141" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">take</text>
+<rect x="20" y="149" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="166" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">in</text>
+<text x="86" y="166" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">work</text>
+<rect x="20" y="174" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="191" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">out</text>
+<text x="86" y="191" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">work</text>
+<rect x="20" y="199" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="216" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">in</text>
+<text x="86" y="216" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">take</text>
+<text x="20" y="264" font-size="14" fill="#1f2937" font-weight="600">Thread 13</text>
+<rect x="20" y="274" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="291" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">in</text>
+<text x="72" y="291" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">Worker::run</text>
+<rect x="20" y="299" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="316" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">in</text>
+<text x="86" y="316" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">take</text>
+<rect x="20" y="324" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="341" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">out</text>
+<text x="86" y="341" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">take</text>
+<rect x="20" y="349" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="366" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">in</text>
+<text x="86" y="366" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">work</text>
+<rect x="20" y="374" width="214" height="25" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="28" y="391" font-size="12.5" fill="#4b5563" font-family="Consolas, Menlo, monospace">in</text>
+<text x="100" y="391" font-size="12.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">WriteFile</text>
+<text x="290" y="34" font-size="16" fill="#c2410c" font-weight="600">2  A stack per thread</text>
+<text x="290" y="64" font-size="14" fill="#1f2937" font-weight="600">Thread 12 is in</text>
+<rect x="290" y="74" width="190" height="30" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="302" y="94" font-size="13" fill="#1f2937" font-family="Consolas, Menlo, monospace">Worker::run</text>
+<rect x="290" y="104" width="190" height="30" rx="0" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4"/>
+<text x="302" y="124" font-size="13" fill="#1f2937" font-family="Consolas, Menlo, monospace">take</text>
+<text x="290" y="264" font-size="14" fill="#1f2937" font-weight="600">Thread 13 is in</text>
+<rect x="290" y="274" width="190" height="30" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="302" y="294" font-size="13" fill="#1f2937" font-family="Consolas, Menlo, monospace">Worker::run</text>
+<rect x="290" y="304" width="190" height="30" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="302" y="324" font-size="13" fill="#1f2937" font-family="Consolas, Menlo, monospace">work</text>
+<rect x="290" y="334" width="190" height="30" rx="0" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4"/>
+<text x="302" y="354" font-size="13" fill="#1f2937" font-family="Consolas, Menlo, monospace">WriteFile</text>
+<path d="M234 110L288 110" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<path d="M234 320L288 320" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<text x="536" y="34" font-size="16" fill="#c2410c" font-weight="600">3  One tree per kind of thread, shown as a box</text>
+<rect x="536" y="54" width="408" height="238" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="536" y="54" width="408" height="34" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4"/>
+<text x="550" y="76" font-size="14.5" fill="#1f2937" font-weight="600">Worker::run</text>
+<text x="930" y="76" font-size="13" fill="#4b5563" text-anchor="end">2 threads</text>
+<text x="930" y="108" font-size="12.5" fill="#4b5563" text-anchor="end">self calls</text>
+<text x="556" y="139" font-size="13.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">Worker::run</text>
+<text x="924" y="139" font-size="13.5" fill="#1f2937" text-anchor="end" font-family="Consolas, Menlo, monospace">2</text>
+<rect x="544" y="156" width="392" height="32" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="0.8"/>
+<text x="578" y="177" font-size="13.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">take</text>
+<text x="924" y="177" font-size="13.5" fill="#1f2937" text-anchor="end" font-family="Consolas, Menlo, monospace">3</text>
+<text x="840" y="177" font-size="12.5" fill="#2563eb" text-anchor="end">1 thread is here</text>
+<text x="578" y="215" font-size="13.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">work</text>
+<text x="924" y="215" font-size="13.5" fill="#1f2937" text-anchor="end" font-family="Consolas, Menlo, monospace">2</text>
+<rect x="544" y="232" width="392" height="32" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="0.8"/>
+<text x="600" y="253" font-size="13.5" fill="#1f2937" font-family="Consolas, Menlo, monospace">WriteFile</text>
+<text x="924" y="253" font-size="13.5" fill="#1f2937" text-anchor="end" font-family="Consolas, Menlo, monospace">1</text>
+<text x="840" y="253" font-size="12.5" fill="#2563eb" text-anchor="end">1 thread is here</text>
+<path d="M480 110L534 110" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<path d="M480 320L508 320L508 200L534 200" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<text x="536" y="326" font-size="13" fill="#4b5563">A kind is all threads that start in the same function.</text>
+<text x="536" y="346" font-size="13" fill="#4b5563">The number at each call comes from the events. Calls that were</text>
+<text x="536" y="366" font-size="13" fill="#4b5563">only counted are added from the pair tables.</text>
+<text x="536" y="386" font-size="13" fill="#4b5563"></text>
+<text x="536" y="398" font-size="13" fill="#4b5563">A wait and the call that ended it (SetEvent, a lock released, a</text>
+<text x="536" y="418" font-size="13" fill="#4b5563">message sent) are matched by their object: that makes the links</text>
+<text x="536" y="438" font-size="13" fill="#4b5563">between boxes.</text>
+</svg>

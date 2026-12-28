@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: exceptions
+args: --runtime 40
+after: 12
+# ---- expectations
+# Calls left by a C++ exception, a Windows exception or a longjmp: every count, and the calls after the catch where they
+# are made (exceptions.expected).
+exactorder: exceptions.expected
+viewer: --dump-levels 300

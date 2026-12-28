@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: callbacks
+args: --pool --runtime 60
+# ---- expectations
+# The same with the Windows thread pool.
+has: box (OnArticle)
+has: OnArticleQuiet
+# SignalReader's own loop calls ReadArticles every round: a step, its waits and Process its steps
+# (was folded to "ReadArticles → WaitForSingleObject")
+has: row   ReadArticles  x
+has: row   WaitForSingleObject  x

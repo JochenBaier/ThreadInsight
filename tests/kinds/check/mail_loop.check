@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: mail_loop
+args: --runtime 60
+# ---- expectations
+has: box (mail::MailChecker::loop)
+has: mail::MailConnection::openSession
+# A short own call of the checking thread's own loop (no OS call below it) is a step of the loop too
+count: 1 1 ^\s+(row|step)\s+mail::MailChecker::account  x
+# report() in every 20th round, after account(): the last of the loop's calls, not before the round
+count: 1 1 calls of mail::MailChecker::loop .*mail::MailChecker::account \(row \d+\), mail::MailChecker::report
+# Endpoints: the server's clients and the client's socket, not mixed up (handle values come back)
+count: 1 2 endpoint box <clients on :\d+>: from row \d+, into row
+has: exchange  x
+has: recv  x
+count: 0 0 MailConnection::exchange → recv .*clients on
+count: 0 0 MailServer::serve → recv .*socket 127

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: webserver
+args: --runtime 60
+viewer: --stacks-animate --stacks-open-all --stacks-scroll 520
+# ---- expectations
+# The replay scrolled into the middle of a box taller than the window: it starts at the
+# first call wholly in view, a slide from a call above the window comes in at the window's edge, and no move has an
+# end outside the window (the ends of every move are in it, so all of the move is).
+# Since boxes taller than the window scroll their rows, the page is shorter: scrolled 700 px, the window is
+# on DbServer::run's box (Session::run's is above it), whose replay starts in the middle of its calls (visits 5-...).
+# Since boxes with long names have a bar to scroll them sideways, 17 px taller: scrolled 520 px.
+count: 1 1 replay DbServer::run: visits [1-9]\d*-.*arrivals outside the window 0, wrong edge moves 0, move ends outside the window 0
+count: 0 0 wrong edge moves [1-9]
+count: 0 0 move ends outside the window [1-9]
+count: 0 0 largest jump (?!0\.0 px)

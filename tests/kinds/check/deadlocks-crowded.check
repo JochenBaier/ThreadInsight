@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: deadlocks
+args: --what crowded --runtime 40
+after: 12
+# ---- expectations
+# Two threads in a deadlock on two SRW locks, while a third one uses locks that have the same place in the runtime's lock
+# table: they took it from the two held ones, whose owners were not known then, and the deadlock was not found. Both in one box.
+count: 1 1 2 stuck \(deadlock\)

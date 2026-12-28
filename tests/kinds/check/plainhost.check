@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: plainhost
+args: --runtime 15
+after: 8
+# ---- expectations
+# Only the DLL has hooks. Its own thread, and the exe's two threads that call into it:
+has: box (filter::Refresher::run)
+has: box (Filter_Each)
+has: box (Filter_Apply)
+# What the exe does itself is not shown (its functions, its thread that never calls the DLL).
+count: 0 0 row   .*Next
+count: 3 3 ^\s+box \(
+# The DLL's Windows calls, though it is not in the exe's folder: its thread waits (it was "busy" for 98 % of the time).
+has: Sleep
+# Why the exe's functions are missing is said.
+has: notice: plainhost.exe itself is built without Thread::Insight

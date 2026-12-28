@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: poolcatch
+args: --runtime 20
+after: 8
+# ---- expectations
+# Exceptions that leave the program's functions into a library without hooks on a thread pool's thread, then the program's own
+# work items on it (poolcatch\main.cpp): the program ended with an access violation in the runtime once. Every count, and no
+# work item below the call that threw.
+exact: poolcatch.expected
+viewer: --dump-levels 300
+treecount: 1 1 ^  Windows thread pool  threads 1  

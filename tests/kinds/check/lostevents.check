@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: flood
+args: --runtime 30
+after: 10
+env: THREADINSIGHT_QUEUE_EVENTS=60000
+env: THREADINSIGHT_TAKE_EVENTS=15000
+viewer: --no-mute
+lossy: a viewer made slow, with little room for events
+# ---- expectations
+# A viewer far too slow for the program: its rings overflow. It must say so, on the page, in the threads' box and in the bar at the bottom, and
+# stay responsive.
+has: box (flood::Flooder::run): now 3
+count: 1 1 ^events lost \(rings overflowed before they were read\): [1-9]\d{3,}
+count: 1 1 ^\s*box \(flood::Flooder::run\).*\([1-9][\d.,]* events lost\)
+count: 1 1 ^status bar, data not complete: [1-9][\d.,]* events lost
+count: 1 1 ^viewer: last update (\d{1,3}|[12][.,]\d{3}) ms

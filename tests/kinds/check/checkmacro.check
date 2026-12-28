@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: checkmacro
+args: --runtime 40
+after: 12
+# ---- expectations
+# A macro's function, counted only (muted before Station::measure is called the first time): its row is where it is called,
+# first in measure, in connect and in sample. It was the last one in measure and connect.
+treefirst: Station::measure -> isRunning
+treefirst: Station::connect -> isRunning
+treefirst: sample  -> isRunning

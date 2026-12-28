@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: event_loop
+args: --runtime 60
+# ---- expectations
+has: box (net::EventLoop::run)
+has: net::EventLoop::dispatch
+has: net::TimerQueue::runDue
+has: row   select

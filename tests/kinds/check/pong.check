@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pong
+args: --runtime 60
+# ---- expectations
+# Both players run Player::run, the same way (predictArrival, aimShot): one box with both threads, the game's arrows to
+# it and back.
+has: box (pong::Player::run): 
+has: box (pong::Game::run): 
+# The players' box has a Threads menu (two threads); the game's and the window's box only their thread's name (one each).
+count: 1 1 ^\s+box \(pong::Player::run\): .*\(threads menu\)
+count: 1 1 \(threads menu\)
+treecount: 1 1 ^  pong::Player::run  threads 2 
+treecount: 1 1 ^\s+pong::Player::predictArrival  #
+treecount: 1 1 ^\s+pong::Player::aimShot  #
+treecount: 1 1 ^  link pong::Game::run #\d+ -> pong::Player::run #
+treecount: 1 1 ^  link pong::Player::run #\d+ -> pong::Game::run #
+# The calls below a thread's loop, which is called once: they go on.
+count: 1 1 ^\s+frame pong::Game::run  x1\b.*  below: \d{4,} calls, active$
+count: 1 1 ^\s+frame pong::Player::run  x2\b.*  below: \d{4,} calls, active$
+wakes: 1

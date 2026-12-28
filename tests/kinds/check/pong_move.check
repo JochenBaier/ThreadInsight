@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pong
+args: --runtime 60
+viewer: --window-width 1700 --test-threads "pong::Player::run;left player>Own box;move>Game::run;move>Player::run · T"
+# ---- expectations
+# The left player in a box of its own (8 s in), right beside the players' box. A window with room for two, the boxes fitted to
+# it: the players and the own box, then wWinMain and the game. The players' box dragged by its header to just left of the
+# game's (12 s in; the clicks and the slot it was dropped in: %TEMP%\threadinsight-testthreads.log): between those two; the game, for
+# which the row has no room any more, goes on in the next one; the own box stays in its row (it went up or down with the
+# others). Then dragged to just left of the own box (16 s in): there again (it stayed where it was: fitted rows kept only the
+# order, and an own box had no place in it), the game still in the row it went on to.
+count: 1 1 ^workspace rows: pong::Player::run, pong::Player::run · T \d+ \| wWinMain \| pong::Game::run\s*$

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: deadlocks
+args: --what pool --runtime 60
+after: 15
+# ---- expectations
+# A client waits for the answer one worker computes, the other worker is idle: that one was picked, and the two made a
+# "deadlock". Stuck: the client (its answer does not come).
+count: 0 0 stuck \(
+count: 1 2 \d+ stuck
+treehas: one of its 2 threads usually ends this wait

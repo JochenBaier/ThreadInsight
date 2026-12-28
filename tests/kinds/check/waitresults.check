@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: waitresults
+args: --runtime 40
+after: 20
+# ---- expectations
+# How waits end: a wait that timed out was woken by nobody, however many signals there were meanwhile.
+has: WaitForSingleObject  x
+has: (timed out: 
+has: [← waitresults::Giver::run ReleaseSemaphore ×
+# Ended by the second and the third of its three objects (only the first one was known: no wake at all).
+has: [← waitresults::Producer::run SetEvent ×
+has: [← waitresults::Configurer::run SetEvent ×
+# With a time limit: a condition variable, an address, a port, all of two events.
+has: [← waitresults::Notifier::run WakeConditionVariable ×
+has: [← waitresults::Notifier::run WakeByAddressSingle ×
+has: [← waitresults::Notifier::run PostQueuedCompletionStatus ×
+has: [← waitresults::Notifier::run SetEvent ×
+# No more wakes than waits that did not time out (the page counted each link twice once).
+wakes: 6
+# A mutex whose owner ended with it: said, and nobody's wake.
+has: (abandoned mutex (its owner ended without releasing it): 
+not: [← waitresults::Loser::run

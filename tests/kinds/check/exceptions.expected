@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# Every cc_ function on every path of exceptions (exceptions\main.cpp) and its calls, as in callcounts.expected, in the order
+# of the calls. A catch block, a __finally, a destructor's cleanup and an __except's filter run as calls of their own, on
+# top of the function that threw: rows named after their function and what they are ("cc_outer (catch)").
+main = 1
+main > cc_start_lambda = 1
+main > cc_start_each = 1
+main > cc_start_old = 1
+cc_order_thread = 1
+cc_order_thread > cc_accept = 1000
+cc_order_thread > cc_accept > cc_validate = 1000
+cc_order_thread > cc_accept > cc_validate > cc_reject = 100
+cc_order_thread > cc_accept > cc_validate > cc_reject > cc_order_thread (catch) = 100
+cc_order_thread > cc_accept > cc_validate > cc_reject > cc_order_thread (catch) > cc_refund = 100
+cc_order_thread > cc_archive = 1000
+cc_deep_thread = 1
+cc_deep_thread > cc_dive01 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 > cc_dive07 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 > cc_dive07 > cc_dive08 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 > cc_dive07 > cc_dive08 > cc_dive09 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 > cc_dive07 > cc_dive08 > cc_dive09 > cc_dive10 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 > cc_dive07 > cc_dive08 > cc_dive09 > cc_dive10 > cc_dive11 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 > cc_dive07 > cc_dive08 > cc_dive09 > cc_dive10 > cc_dive11 > cc_dive12 = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 > cc_dive07 > cc_dive08 > cc_dive09 > cc_dive10 > cc_dive11 > cc_dive12 > cc_dive06 (cleanup) = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 > cc_dive07 > cc_dive08 > cc_dive09 > cc_dive10 > cc_dive11 > cc_dive12 > cc_dive06 (cleanup) > cc_release = 300
+cc_deep_thread > cc_dive01 > cc_dive02 > cc_dive03 > cc_dive04 > cc_dive05 > cc_dive06 > cc_dive07 > cc_dive08 > cc_dive09 > cc_dive10 > cc_dive11 > cc_dive12 > cc_deep_thread (catch) = 300
+cc_deep_thread > cc_surface = 300
+cc_again_thread = 1
+cc_again_thread > cc_outer = 500
+cc_again_thread > cc_outer > cc_inner = 500
+cc_again_thread > cc_outer > cc_inner > cc_outer (catch) = 500
+cc_again_thread > cc_outer > cc_inner > cc_outer (catch) > cc_note = 500
+cc_again_thread > cc_outer > cc_inner > cc_again_thread (catch) = 500
+cc_again_thread > cc_done = 500
+cc_native_thread = 1
+cc_native_thread > cc_try_native = 400
+cc_native_thread > cc_try_native > cc_guarded = 400
+cc_native_thread > cc_try_native > cc_guarded > cc_touch = 400
+cc_native_thread > cc_try_native > cc_guarded > cc_touch > cc_try_native (filter) = 400
+cc_native_thread > cc_try_native > cc_guarded > cc_touch > cc_guarded (finally) = 400
+cc_native_thread > cc_try_native > cc_guarded > cc_touch > cc_guarded (finally) > cc_unlock = 400
+cc_native_thread > cc_try_native > cc_caught = 400
+cc_native_thread > cc_try_jump = 400
+cc_native_thread > cc_try_jump > cc_jump_near = 400
+cc_native_thread > cc_try_jump > cc_jump_near > cc_jump_far = 400
+cc_native_thread > cc_try_jump > cc_landed = 400
+# The thread's own function catches: a lambda, a template given a lambda, a lambda compiled as C++17.
+cc_start_lambda (lambda 1) = 1
+cc_start_lambda (lambda 1) > cc_prepare = 1
+cc_start_lambda (lambda 1) > cc_start_lambda (lambda 1) (catch) = 200
+cc_start_lambda (lambda 1) > cc_start_lambda (lambda 1) (catch) > cc_mend = 200
+cc_each = 1
+cc_each > cc_start_each (lambda 1.1) = 100
+cc_each > cc_start_each (lambda 1.1) > cc_each (catch) = 50
+cc_each > cc_start_each (lambda 1.1) > cc_each (catch) > cc_mend = 50
+cc_each > cc_next = 100
+cc_start_old (lambda, line 50) = 1
+cc_start_old (lambda, line 50) > cc_start_old (lambda, line 50) (catch) = 200
+cc_start_old (lambda, line 50) > cc_start_old (lambda, line 50) (catch) > cc_whole = 200
+# Two catch blocks in one function.
+cc_two_thread = 1
+cc_two_thread > cc_two_ways = 200
+cc_two_thread > cc_two_ways > cc_two_ways (catch) [line 30] = 50
+cc_two_thread > cc_two_ways > cc_two_ways (catch) [line 30] > cc_whole = 50
+cc_two_thread > cc_two_ways > cc_two_ways (catch) [line 34] = 150
+cc_two_thread > cc_two_ways > cc_two_ways (catch) [line 34] > cc_half = 150
+# After the catch, called deeper on the stack than the calls it left: from code without hooks, below an _alloca.
+cc_after_thread = 1
+cc_after_thread > cc_after = 300
+cc_after_thread > cc_after > cc_tries = 300
+cc_after_thread > cc_after > cc_tries > cc_fails = 300
+cc_after_thread > cc_after > cc_tries > cc_fails > cc_after (catch) = 300
+cc_after_thread > cc_after > cc_compare = 300
+cc_after_thread > cc_makes_room = 300
+cc_after_thread > cc_makes_room > cc_tries = 300
+cc_after_thread > cc_makes_room > cc_tries > cc_fails = 300
+cc_after_thread > cc_makes_room > cc_tries > cc_fails > cc_makes_room (catch) = 300
+cc_after_thread > cc_makes_room > cc_below = 300

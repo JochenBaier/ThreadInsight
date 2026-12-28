@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: wideburst
+args: --runtime 25 --rounds 2000 --work 100 --late 3
+after: 20
+# ---- expectations
+# The same 3 s after the start: 21,659 lost before the pressure muting, 0 since (the common check).
+has: wideburst::Loader::load

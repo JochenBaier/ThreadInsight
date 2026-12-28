@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pools
+args: --runtime 60
+after: 55
+# ---- expectations
+# The Windows thread pool's threads are one box, whatever callbacks each ran (they were a box per callback that
+# happened to be a thread's busiest, the others rows in it).
+# (The text names a box by its first row: "box (<a callback>) of kind Windows thread pool".)
+has:  of kind Windows thread pool: now 
+count: 0 0 box \(pools::Jobs::OnWork\):
+# (Also not of the thread that runs nothing but the timer's callback: no mark tells that one is the pool's.)
+count: 0 0 box \(pools::Ticker::OnTick\):
+count: 0 0 of kind pools::Ticker::OnTick:
+# Nor of one that runs only a wait's callback, which no thread with a mark ever ran: Windows started it.
+count: 0 0 box \(pools::Watcher::OnSignal\):
+count: 0 0 of kind pools::Watcher::OnSignal:
+has: row   pools::Watcher::OnSignal  x
+# A thread the program started, with a function that ran as a callback too: its own box.
+has: box (pools::Drain::OnDrain):
+# Each callback linked to the thread that gave it to the pool: a work object, a one-time callback, QueueUserWorkItem.
+has: [← pools::Dispatcher::run SubmitThreadpoolWork ×
+has: [← pools::Uploader::run TrySubmitThreadpoolCallback ×
+has: [← pools::Sampler::run QueueUserWorkItem ×
+# (Six: Churn's one-time callback in its cleanup group and main's OnDrain too.)
+count: 6 6 row   (SubmitThreadpoolWork|TrySubmitThreadpoolCallback|QueueUserWorkItem)  x.*\[→ pools::
+# The timer's callback runs on the pool too: a row of its box, no thread gave it.
+has: row   pools::Ticker::OnTick  x
+# Churn's work objects (about 10,000 by the snapshot, three ways of closing them; the runtime has entries for 6,144, taken
+# over when the pool makes a new object at a freed one's address): each way's callbacks are still linked (stopped at the
+# table's size, only about 60 % would be: some 2,100 of OnOnceAndClose's 3,400 calls, 3,100 of OnOnce's 5,200).
+count: 1 1 pools::Churn::OnOnceAndClose .*\[← pools::Churn::run SubmitThreadpoolWork ×(3\d{3}|[4-9]\d{3}|\d{5,})\]
+count: 1 1 pools::Churn::OnOnce .*\[← pools::Churn::run SubmitThreadpoolWork ×(4[5-9]\d{2}|[5-9]\d{3}|\d{5,})\]
+# A one-time callback in a cleanup group (cancelled with it every other round, their places freed there): still linked.
+count: 1 1 pools::Churn::OnGroupedOnce .*\[← pools::Churn::run TrySubmitThreadpoolCallback ×(1[5-9]\d{2}|[2-9]\d{3}|\d{5,})\]

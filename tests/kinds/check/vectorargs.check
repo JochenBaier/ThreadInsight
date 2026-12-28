@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: vectorargs
+args: --runtime 40
+after: 10
+# ---- expectations
+# Whole AVX registers as arguments, first calls with the viewer attached: the program finds its results right.
+not: vectors_broken
+has: vectors_intact

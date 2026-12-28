@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: gui_app
+args: --runtime 60
+# ---- expectations
+has: GetMessageW
+has: box (gui::PrimeWorker::run)
+has: PostMessageW

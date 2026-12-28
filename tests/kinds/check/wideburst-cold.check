@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: wideburst
+args: --runtime 25 --rounds 2000 --work 100
+after: 20
+# ---- expectations
+# A burst whose functions are called rarely (20-48 times a window of 30-70 ms, 5.7 million events a
+# second for 2.9 s): only muting at a low count under pressure stops it. At the start: under the hold.
+has: wideburst::Loader::load

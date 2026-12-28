@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# frameapp once its first function (Program) runs: named after it, not "library thread (Program (lambda 1))" after the lambda
+# it makes for the thread it starts; the entry by its id is gone.
+app: frameapp
+args: --before 3 --runtime 20 --calls 300000
+after: 8
+# ---- expectations
+count: 1 1 ^  box \(Program\): now 1
+not: library thread (
+not: box (T 
+count: 1 1 ^ +frame drawing  x1 .*below: [4-9]\d{5} calls

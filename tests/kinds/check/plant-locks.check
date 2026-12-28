@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: plant
+args: --lock-inversion-after 5 --runtime 60
+# ---- expectations
+# The storage archiver and compactor deadlock on two CRITICAL_SECTIONs: a lock-order deadlock.
+count: 1 9 \d+ stuck \(deadlock\)

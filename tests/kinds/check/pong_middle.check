@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pong
+args: --runtime 60
+viewer: --test-threads "pong::Player::run;left player>Own box;middle"
+# ---- expectations
+# The left player in a box of its own through the players' Threads menu (8 s in), then the middle button on that box (12 s
+# in): the thread back in the players' box, as by the box's x (the middle button took the players' kind out of the workspace
+# instead, and the own box stayed). The clicks: %TEMP%\threadinsight-testthreads.log.
+has: box (pong::Player::run): 
+not: of kind pong::Player::run · T
+treecount: 1 1 ^  pong::Player::run  threads 2 
+treecount: 0 0 ^  pong::Player::run · T \d+  threads 

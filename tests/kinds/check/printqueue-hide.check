@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: printapp
+args: --runtime 60
+viewer: --stacks-hide "boost::asio;boost"
+# ---- expectations
+# Hiding a library hides its rows only: one box per thread kind, as without it.
+has: Printer::HandleRead
+has: Printer::HandleWrite
+has: Printer::HandleTimer
+has: (hidden: library)
+count: 5 5 ^\s*\*?box \(

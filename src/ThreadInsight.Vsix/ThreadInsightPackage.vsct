@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+  <!-- Visual Studio's own images (theme-aware, every DPI): the buttons' icons (text-only buttons before). -->
+  <Include href="KnownImageIds.vsct" />
+
+  <Commands package="guidThreadInsightPackage">
+    <Menus>
+      <!-- The ThreadInsight toolbar (View > Toolbars > ThreadInsight). -->
+      <Menu guid="guidThreadInsightCmdSet" id="ThreadInsightToolbar" type="Toolbar">
+        <CommandFlag>DefaultDocked</CommandFlag>
+        <Strings>
+          <ButtonText>Thread::Insight</ButtonText>
+          <CommandName>Thread::Insight</CommandName>
+        </Strings>
+      </Menu>
+      <!-- Tools > ThreadInsight -->
+      <Menu guid="guidThreadInsightCmdSet" id="ThreadInsightMenu" priority="0x0100" type="Menu">
+        <Parent guid="guidSHLMainMenu" id="IDG_VS_TOOLS_EXT_TOOLS" />
+        <Strings>
+          <ButtonText>Thread::Insight</ButtonText>
+        </Strings>
+      </Menu>
+      <!-- One split button on the toolbar: Start with ThreadInsight; its arrow: without debugging, the viewer alone, enable or disable. -->
+      <Menu guid="guidThreadInsightCmdSet" id="RunController" priority="0x0100" type="MenuController">
+        <Parent guid="guidThreadInsightCmdSet" id="ToolbarGroup" />
+        <CommandFlag>IconAndText</CommandFlag>
+        <CommandFlag>TextIsAnchorCommand</CommandFlag>
+        <Strings>
+          <ButtonText>Start with Thread::Insight</ButtonText>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <Group guid="guidThreadInsightCmdSet" id="ToolbarGroup" priority="0x0000">
+        <Parent guid="guidThreadInsightCmdSet" id="ThreadInsightToolbar" />
+      </Group>
+      <Group guid="guidThreadInsightCmdSet" id="MenuGroup" priority="0x0000">
+        <Parent guid="guidThreadInsightCmdSet" id="ThreadInsightMenu" />
+      </Group>
+      <Group guid="guidThreadInsightCmdSet" id="ProjectGroup" priority="0x0110">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_PROJNODE" />
+      </Group>
+      <Group guid="guidThreadInsightCmdSet" id="SolutionGroup" priority="0x0110">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_SOLNNODE" />
+      </Group>
+      <Group guid="guidThreadInsightCmdSet" id="RunControllerGroup" priority="0x0000">
+        <Parent guid="guidThreadInsightCmdSet" id="RunController" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <Button guid="guidThreadInsightCmdSet" id="cmdRun" priority="0x0100" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="RunControllerGroup" />
+        <Icon guid="ImageCatalogGuid" id="Run" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>IconAndText</CommandFlag>
+        <CommandFlag>FixMenuController</CommandFlag>
+        <Strings>
+          <ButtonText>Start with Thread::Insight</ButtonText>
+          <ToolTipText>Builds the startup project and the projects it needs (Thread::Insight is enabled for them if it is not, x64 Debug builds only), opens the Thread::Insight viewer (or brings it to the front) and starts the program with the debugger (F5). The viewer follows each later start too.</ToolTipText>
+          <CanonicalName>.ThreadInsight.Start</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidThreadInsightCmdSet" id="cmdStartNoDebug" priority="0x0150" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="RunControllerGroup" />
+        <Icon guid="ImageCatalogGuid" id="RunOutline" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <Strings>
+          <ButtonText>Start Without Debugging</ButtonText>
+          <ToolTipText>As Start with Thread::Insight, but the program starts without the debugger (Ctrl+F5).</ToolTipText>
+          <CanonicalName>.ThreadInsight.StartWithoutDebugging</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidThreadInsightCmdSet" id="cmdOpenViewer" priority="0x0180" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="RunControllerGroup" />
+        <Icon guid="ImageCatalogGuid" id="Application" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <Strings>
+          <ButtonText>Open Thread::Insight</ButtonText>
+          <ToolTipText>Opens the Thread::Insight viewer (or brings it to the front), nothing else: no build, no program started. Start… in the viewer starts one.</ToolTipText>
+          <CanonicalName>.ThreadInsight.OpenViewer</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidThreadInsightCmdSet" id="cmdSwitch" priority="0x0200" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="RunControllerGroup" />
+        <Icon guid="ImageCatalogGuid" id="ToggleButton" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>TextChanges</CommandFlag>
+        <Strings>
+          <ButtonText>Enable Thread::Insight</ButtonText>
+          <ToolTipText>Enables Thread::Insight for the startup project and the projects it depends on, or disables it in the whole solution. The next build compiles these projects again.</ToolTipText>
+          <CanonicalName>.ThreadInsight.Switch</CanonicalName>
+        </Strings>
+      </Button>
+      <!-- Solution Explorer's right-click menus. -->
+      <Button guid="guidThreadInsightCmdSet" id="cmdProjectOnAll" priority="0x0100" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="ProjectGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Enable Thread::Insight (including dependencies)</ButtonText>
+          <ToolTipText>Shows the calls of this project and of the projects it depends on. The next build compiles them again.</ToolTipText>
+          <CanonicalName>.ThreadInsight.EnableProjectAndDependencies</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidThreadInsightCmdSet" id="cmdProjectOn" priority="0x0110" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="ProjectGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Enable Thread::Insight (Project only)</ButtonText>
+          <ToolTipText>Shows the calls of this project. The next build compiles it again.</ToolTipText>
+          <CanonicalName>.ThreadInsight.EnableProject</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidThreadInsightCmdSet" id="cmdProjectOffAll" priority="0x0120" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="ProjectGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Disable Thread::Insight (including dependencies)</ButtonText>
+          <ToolTipText>Takes Thread::Insight out of this project and the projects it depends on. The next build compiles them again.</ToolTipText>
+          <CanonicalName>.ThreadInsight.DisableProjectAndDependencies</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidThreadInsightCmdSet" id="cmdProjectOff" priority="0x0130" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="ProjectGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Disable Thread::Insight (Project only)</ButtonText>
+          <ToolTipText>Takes Thread::Insight out of this project. The next build compiles it again.</ToolTipText>
+          <CanonicalName>.ThreadInsight.DisableProject</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidThreadInsightCmdSet" id="cmdSolutionOn" priority="0x0100" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="SolutionGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Enable Thread::Insight (all projects)</ButtonText>
+          <ToolTipText>Shows the calls of all C++ projects of the solution. The next build compiles them again.</ToolTipText>
+          <CanonicalName>.ThreadInsight.EnableSolution</CanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidThreadInsightCmdSet" id="cmdSolutionOff" priority="0x0110" type="Button">
+        <Parent guid="guidThreadInsightCmdSet" id="SolutionGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Disable Thread::Insight (all projects)</ButtonText>
+          <ToolTipText>Takes Thread::Insight out of all projects of the solution. The next build compiles them again.</ToolTipText>
+          <CanonicalName>.ThreadInsight.DisableSolution</CanonicalName>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <CommandPlacements>
+    <CommandPlacement guid="guidThreadInsightCmdSet" id="cmdRun" priority="0x0100">
+      <Parent guid="guidThreadInsightCmdSet" id="MenuGroup" />
+    </CommandPlacement>
+    <CommandPlacement guid="guidThreadInsightCmdSet" id="cmdStartNoDebug" priority="0x0150">
+      <Parent guid="guidThreadInsightCmdSet" id="MenuGroup" />
+    </CommandPlacement>
+    <CommandPlacement guid="guidThreadInsightCmdSet" id="cmdOpenViewer" priority="0x0180">
+      <Parent guid="guidThreadInsightCmdSet" id="MenuGroup" />
+    </CommandPlacement>
+    <CommandPlacement guid="guidThreadInsightCmdSet" id="cmdSwitch" priority="0x0200">
+      <Parent guid="guidThreadInsightCmdSet" id="MenuGroup" />
+    </CommandPlacement>
+  </CommandPlacements>
+
+  <Symbols>
+    <GuidSymbol name="guidThreadInsightPackage" value="{b10b1efe-be9d-4fa6-a593-f7dec5823271}" />
+    <GuidSymbol name="guidThreadInsightCmdSet" value="{d0127271-ee5a-45b8-96b6-0cfbdfd06238}">
+      <IDSymbol name="ThreadInsightToolbar" value="0x1000" />
+      <IDSymbol name="ThreadInsightMenu" value="0x1001" />
+      <IDSymbol name="ToolbarGroup" value="0x1010" />
+      <IDSymbol name="MenuGroup" value="0x1011" />
+      <IDSymbol name="RunController" value="0x1002" />
+      <IDSymbol name="RunControllerGroup" value="0x1012" />
+      <IDSymbol name="cmdRun" value="0x0102" />
+      <IDSymbol name="cmdSwitch" value="0x0103" />
+      <IDSymbol name="cmdStartNoDebug" value="0x0104" />
+      <IDSymbol name="cmdOpenViewer" value="0x0105" />
+      <IDSymbol name="ProjectGroup" value="0x1013" />
+      <IDSymbol name="SolutionGroup" value="0x1014" />
+      <IDSymbol name="cmdProjectOnAll" value="0x0110" />
+      <IDSymbol name="cmdProjectOn" value="0x0111" />
+      <IDSymbol name="cmdProjectOffAll" value="0x0112" />
+      <IDSymbol name="cmdProjectOff" value="0x0113" />
+      <IDSymbol name="cmdSolutionOn" value="0x0114" />
+      <IDSymbol name="cmdSolutionOff" value="0x0115" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

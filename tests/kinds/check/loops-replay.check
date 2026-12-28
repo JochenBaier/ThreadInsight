@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: loops
+args: --runtime 60
+show: Reader
+viewer: --stacks-animate --stacks-open-all --stacks-scroll 300
+# ---- expectations
+# The replay of a call with loops: a loop's next round of a call that is on the stack
+# (Reader::run → ReadBlock again) is that call pulled back and made again, once ("made again"), not drawn twice; an
+# edge move only toward the edge its row is beyond, from inside the window.
+# Since the endpoints left the page, Reader's box is lower (main's box narrower): scrolled 300 px.
+count: 1 99 replay .*, [1-9]\d* made again\)
+count: 0 0 wrong edge moves [1-9]
+count: 0 0 arrivals outside the window [1-9]
+count: 0 0 move ends outside the window [1-9]
+count: 0 0 largest jump (?!0\.0 px)

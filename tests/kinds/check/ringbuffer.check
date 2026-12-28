@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: ringbuffer
+args: --runtime 60
+# ---- expectations
+has: box (ringdemo::Producer::run)
+has: box (ringdemo::Consumer::run)

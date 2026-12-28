@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: wideburst
+args: --runtime 25 --rounds 2000
+after: 15
+# ---- expectations
+# A start burst through 4,096 different functions (16.6 million events in 0.2 s), none called often
+# enough in the runtime's small count table to be muted: under the start hold nothing is lost (the
+# common check). It lost 1-2 events while held: the reader never takes the event the writer may be
+# overwriting, the writer waited for exactly that one (lv_os.cpp, os_wait_for_reader).
+has: wideburst::Loader::load

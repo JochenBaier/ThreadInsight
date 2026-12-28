@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: syncwaits
+args: --runtime 40 --rearm-after 5
+after: 20
+# ---- expectations
+# The timer set again after 5 s (every 30 ms instead of 20): named anew.
+treehas: syncwaits::Ticker::run → WaitForSingleObject (timer every 30 ms)

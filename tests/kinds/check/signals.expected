@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# The call counts of the signals test, as its source makes them.
+main = 1
+cc_notifier = 1
+cc_notifier > cc_notify = 5000000
+cc_setter = 1
+cc_setter > cc_set = 2000000
+cc_ping = 1
+cc_ping > cc_give = 1000
+cc_ping > cc_take = 1000
+cc_pong = 1
+cc_pong > cc_give = 1000
+cc_pong > cc_take = 1000

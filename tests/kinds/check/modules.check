@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: modules
+args: --plugin --legacy --runtime 70
+after: 45
+# ---- expectations
+# Module bands, a DLL loaded and unloaded, a delay-loaded DLL starting its thread while loading.
+has: box (module loader)
+has: start: module loader started Poll [legacy]
+# A function of the same name in dbclient.dll: its own kind (both were one kind "Poll")
+has: box (Poll [legacy])
+has: box (Poll [dbclient])
+has: box (plugin::Scanner::run)
+has: box (db::Client::Impl::run)
+# plugin2.dll, loaded where plugin.dll was: its own functions (they had plugin.dll's names)
+has: box (plugin2::Indexer::run)
+# swap\plugin.dll: plugin.dll, then its other build v2\plugin.dll copied over it and loaded within a
+# second (the same path, base and size, other code): its own functions (they kept the first build's)
+has: box (plugin::Sorter::run)
+# Both builds' Plugin_Start, each named after its own file (both were named after the new one's)
+has: Plugin_Start [plugin.cpp]
+has: Plugin_Start [plugin_v2.cpp]
+# The exe has Thread::Insight: nothing is said.
+count: 0 0 ^notice:

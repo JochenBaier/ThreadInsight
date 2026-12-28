@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: endcounts
+args: --runtime 60
+# ---- expectations
+# 20 short threads, 100,000 calls of tick each (muted: from the pair counts): 2,000,000 in all. An
+# ended thread's counts were those of its last analysis, none for threads between two analyses. Then
+# x1,900,000 now and then: a thread's last calls came with the pair counts after its events, when no
+# place had run since the update before, and were not handed out.
+has: (muted)
+count: 1 9 tick.* x2000000 \(muted\)

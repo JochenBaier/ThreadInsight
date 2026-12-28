@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: manythreads
+args: --threads 4200 --runtime 60
+after: 40
+# ---- expectations
+# More threads than the runtime's 4096 slots (main takes one): 4095 recorded, 105 not seen. The page
+# says so (before, only the status bar and the thread list did).
+has: box (many::Connection::serve): now 4095
+count: 1 1 ^threads not seen \(no slot was free when they started\): 105$

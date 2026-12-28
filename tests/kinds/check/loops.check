@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: loops
+args: --busy --runtime 60
+# ---- expectations
+# A loop in a loop, a loop of two calls in a loop; a deep busy thread stays one tree.
+has: loop arrow ×4
+has: loop arrow ×10
+has: loop arrow ×3
+has: loop arrow ×5
+count: 1 1 ^ *box \(loops::Busy::run\)

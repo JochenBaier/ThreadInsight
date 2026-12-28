@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: callorder
+args: --runtime 40
+after: 14
+# ---- expectations
+# Every count and every place: a call made only in one round, one or the other, and a check called first everywhere that
+# is counted only (callorder.expected).
+exactorder: callorder.expected
+viewer: --dump-levels 300

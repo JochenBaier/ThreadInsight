@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pingpong
+args: --runtime 60
+# ---- expectations
+has: box (pingpong::Requester::run)
+has: box (pingpong::Responder::run)
+
+# No more wakes than waits that did not time out (each link counted twice on the page once).
+wakes: 1

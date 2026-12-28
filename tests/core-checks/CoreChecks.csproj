@@ -1,0 +1,16 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The extension's installation of the runtime: no Visual Studio needed for it. -->
+    <Compile Include="../../src/ThreadInsight.Vsix/RuntimeFiles.cs" />
+    <ProjectReference Include="../../src/ThreadInsight.Core/ThreadInsight.Core.csproj" />
+  </ItemGroup>
+</Project>

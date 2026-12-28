@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: deadlocks
+args: --what pairs --rounds 200000 --runtime 60
+after: 20
+# ---- expectations
+# Two threads answer each other 200,000 times as fast as they can, then the answer is forgotten. Nearly all waits have their
+# waker (more than 100,000 of them: some signals come before the wait begins), and the deadlock is found. The viewer linked
+# 7,644 of 200,000 and found none: it kept 256 signals of an object, and forgot all signals' places after 16,384.
+treecount: 1 1 link deadlocks::Asker::run #\d+ -> deadlocks::Answerer::run #\d+ .*x1\d{5}\b
+treecount: 1 1 link deadlocks::Answerer::run #\d+ -> deadlocks::Asker::run #\d+ .*x1\d{5}\b
+count: 1 9 \d+ stuck \(probably deadlocked\)

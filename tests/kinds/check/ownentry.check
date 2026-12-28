@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: ownentry
+args: --runtime 14
+after: 10
+# ---- expectations
+# A program with its own entry point before the C runtime's (/ENTRY:OwnEntryStartup, like Godot's
+# ShimMainCRTStartup): the main thread is still named after main (Godot test). "main(int, char**)":
+# told apart from worker::main, also shown as "main".
+has: box (main(int, char**))
+not: box (OwnEntryStartup)
+# An own thread whose entry calls a namespace's function named main (worker::main): not a main thread.
+has: box (WorkerEntry)
+count: 1 1 ^  box \(main
+# A library thread whose work has lambdas deep inside (third_party/shapelib, like thorvg's SVG loader in Godot):
+# named after its start, not after the function below a lambda deep in its work ("library thread (Inherit)").
+has: of kind library thread (std::thread::_Invoke)
+count: 0 0 of kind library thread \((shapelib::)?(Inherit|Resolve|find|Load)\)
+# A library thread whose lambda comes through a std::function (deeper below std::thread's _Invoke): named after
+# what its lambda runs.
+has: of kind library thread (shapelib::Loader::FlushLoop)

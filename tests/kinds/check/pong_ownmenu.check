@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pong
+args: --runtime 60
+viewer: --test-threads "pong::Player::run;ownbox>aimShot;own:left player>Own box"
+# ---- expectations
+# The own box of a call (aimShot) in the players' box (8 s in), then "Own box" for the left player in that own box's Threads
+# menu (12 s in): one more box, aimShot of the left player; the shared aimShot box goes on without that player. Not the
+# player's whole box too (two boxes for one click): the players' box keeps both, with its menu.
+count: 1 1 ^\s+box \(pong::Player::aimShot\) of kind pong::Player::run:
+count: 1 1 ^\s+box \(pong::Player::aimShot\) of kind pong::Player::run · T \d+:
+count: 0 0 ^\s+box \(pong::Player::run\) of kind pong::Player::run · T
+count: 1 1 ^\s+box \(pong::Player::run\): .*\(threads menu\)
+count: 1 1 \(threads menu\)

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: asio_pool
+args: --runtime 60
+# ---- expectations
+# One io_context, three threads, strands; the two write completions are alternatives.
+has: box (pool::IoPool::run): now 3
+has: box (pool::Producer::Run)
+has: row   pool::Session::Send (lambda 1)  x
+count: 0 0 pool::ServerSide::OnLine \(lambda 1\).*step, folded
+# UDP with overlapped I/O (asio's async_send_to / async_receive_from): WSASendTo, WSARecvFrom.
+has: WSASendTo
+has: WSARecvFrom
+has: <udp 127.0.0.1:
+has: <udp :

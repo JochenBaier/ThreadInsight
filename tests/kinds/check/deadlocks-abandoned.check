@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: deadlocks
+args: --what abandoned --runtime 40
+after: 12
+# ---- expectations
+# A wait for all of two mutexes, one abandoned (its owner ended without releasing it), gets both: the taker holds B, waits
+# for C; the holder has C and waits for B: a deadlock of 2 (each in its box). With only the first mutex as
+# the taker's it would be overdue only.
+count: 2 2 1 stuck \(deadlock\)

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: deadlocks
+args: --what ring --runtime 60
+after: 15
+# ---- expectations
+# 12 threads in one deadlock on critical sections (the viewer found none above 8), and a thread that waits for one of its
+# locks without being in it.
+count: 1 1 12 stuck \(deadlock\)
+count: 1 1 1 stuck \(blocked by a deadlock\)

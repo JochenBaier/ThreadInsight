@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: signals
+args: --runtime 60
+# ---- expectations
+# Signals in tight loops (nobody waiting; a thread waiting) are counted exactly and lose no events, also not those of
+# the threads beside them. What woke those is still known.
+exact: signals.expected
+treecount: 1 1 ^\s+(▶ )?WakeConditionVariable  #\d+ d\d+  x5000000\b
+treecount: 1 1 ^\s+(▶ )?SetEvent  #\d+ d\d+  x2000000\b
+treehas: <- cc_ping
+treehas: <- cc_pong

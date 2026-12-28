@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: webserver
+args: --runtime 60
+viewer: --stacks-animate --stacks-open-all --stacks-bottom-up --stacks-scroll 590
+# ---- expectations
+# The replay as a stack grows (the deepest frame on top), scrolled down: the box (library frames shown, much
+# taller than the window) starts below the window; the replay starts at its first call wholly in view, goes up and
+# ends at the window's top edge.
+# The box is DbServer::run's. The place scrolled to has the window's top edge between a row's middle and the next row (a row
+# whose middle is in view gets no move to the edge): when the rows' places change, try others near it.
+count: 1 1 replay DbServer::run: visits [1-9]\d*-.* ends at the window's edge y 590 toward .*arrivals outside the window 0
+count: 0 0 arrivals outside the window [1-9]
+count: 0 0 wrong edge moves [1-9]
+count: 0 0 move ends outside the window [1-9]
+count: 0 0 largest jump (?!0\.0 px)

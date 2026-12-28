@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: burst
+args: --runtime 60
+# ---- expectations
+has: box (burst::Worker::run)
+has: box (burst::Sampler::run)
+has: CreateThread  x

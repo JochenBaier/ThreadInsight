@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<!-- ThreadInsight build integration. Imported from a project's .vcxproj.user (ForceImportAfterCppTargets,
+     written by the Visual Studio extension or Set-ThreadInsight.ps1). Does nothing unless, for the configuration
+     being built, ThreadInsightEnabled is 'true' (the hooks: /Gh /GH, the runtime linked and copied) or
+     ThreadInsightLinkOnly is 'true' (only the runtime: a program without hooks of its own whose hooked static
+     libraries are to be seen in the viewer). -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- The file the project itself imports at this place (ForceImportAfterCppTargets, taken by this file). -->
+  <Import Project="$(ThreadInsightThenImport)" Condition="'$(ThreadInsightThenImport)' != '' and '$(ThreadInsightThenImport)' != '$(MSBuildThisFileFullPath)' and Exists('$(ThreadInsightThenImport)')" />
+  <PropertyGroup>
+    <ThreadInsightRuntime Condition="'$(ThreadInsightEnabled)' == 'true' or '$(ThreadInsightLinkOnly)' == 'true'">true</ThreadInsightRuntime>
+    <!-- Clang has no /Gh and /GH: it only warns that they are unused (with warnings as errors the build failed). They are left
+         out, and a warning says that the project has no calls (ThreadInsightReport). -->
+    <ThreadInsightHooks Condition="'$(ThreadInsightEnabled)' == 'true' and '$(UseClangCl)' != 'true'">true</ThreadInsightHooks>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ThreadInsightRuntime)' == 'true'">
+    <ThreadInsightDir Condition="'$(ThreadInsightDir)' == ''">$(MSBuildThisFileDirectory)</ThreadInsightDir>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup Condition="'$(ThreadInsightHooks)' == 'true'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /Gh /GH</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <!-- Executables and DLLs resolve _penter/_pexit from ThreadInsightRuntime.dll: asked for by name, so the first library
+       that has them is the runtime's, not the empty ones in a static library (below).
+       The library by its name, its folder apart: Microsoft.CppBuild.targets puts AdditionalDependencies into a condition, and
+       one apostrophe in the path (C:\Users\O'Brien) ended the build there (MSB4100).
+       /DEPENDENTLOADFLAG:0, the linker's default, after the project's own options: a program that has its DLLs looked for in
+       System32 only (0x800, as Notepad++) did not find the runtime next to it and did not start. -->
+  <ItemDefinitionGroup Condition="'$(ThreadInsightRuntime)' == 'true'">
+    <Link>
+      <AdditionalDependencies>ThreadInsightRuntime.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ThreadInsightDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /INCLUDE:_penter /INCLUDE:_pexit /DEPENDENTLOADFLAG:0</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- A static library with hooks brings empty _penter/_pexit along: any program can link it, also one that has no
+       ThreadInsight (another program of the solution, or of another solution that uses the library): it failed with
+       2 unresolved externals. -->
+  <ItemDefinitionGroup Condition="'$(ThreadInsightEnabled)' == 'true' and '$(ConfigurationType)' == 'StaticLibrary' and '$(Platform)' == 'x64' and Exists('$(ThreadInsightDir)ThreadInsightNoHooks.lib')">
+    <Lib>
+      <AdditionalDependencies>$(ThreadInsightDir)ThreadInsightNoHooks.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Lib>
+  </ItemDefinitionGroup>
+
+  <!-- Files with their own AdditionalOptions override the item definition above. Each flag on its own (a file with
+       /GH alone had no /Gh: only its exits were seen, none of its calls). -->
+  <Target Name="ThreadInsightForceHooks" BeforeTargets="ClCompile" Condition="'$(ThreadInsightHooks)' == 'true'">
+    <ItemGroup>
+      <ClCompile Condition="!$([System.String]::Copy('%(ClCompile.AdditionalOptions)').Contains('/Gh'))">
+        <AdditionalOptions>%(ClCompile.AdditionalOptions) /Gh</AdditionalOptions>
+      </ClCompile>
+      <ClCompile Condition="!$([System.String]::Copy('%(ClCompile.AdditionalOptions)').Contains('/GH'))">
+        <AdditionalOptions>%(ClCompile.AdditionalOptions) /GH</AdditionalOptions>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
+
+  <!-- Not in a build for customers: ThreadInsight on in a configuration that is not a debug build is an
+       error, so a hooked program is not shipped by accident. Allowed: UseDebugLibraries true
+       (Visual Studio's projects), or a configuration name that contains Debug or DebInfo (Debug, and CMake's
+       RelWithDebInfo: optimized, with debug info; CMake's projects set no UseDebugLibraries). Refused:
+       Release, MinSizeRel (no debug info). Whoever wants it anyway (a measurement) sets
+       ThreadInsightAllowRelease=true. -->
+  <PropertyGroup>
+    <ThreadInsightDebugBuild Condition="'$(UseDebugLibraries)' == 'true' or $(Configuration.ToLowerInvariant().Contains('debug')) or $(Configuration.ToLowerInvariant().Contains('debinfo'))">true</ThreadInsightDebugBuild>
+  </PropertyGroup>
+  <!-- The runtime is x64: said here, not by the linker (unresolved __penter and __pexit). PlatformTarget: what a platform
+       with a name of its own builds for. -->
+  <Target Name="ThreadInsightPlatformGuard" BeforeTargets="PrepareForBuild"
+          Condition="'$(ThreadInsightRuntime)' == 'true' and '$(Platform)' != 'x64' and '$(PlatformTarget)' != 'x64'">
+    <Error Code="THREADINSIGHT002"
+           Text="Thread::Insight is on for $(ProjectName) in $(Configuration)|$(Platform), but it works with x64 programs only. Build for x64, or switch it off for this configuration (Visual Studio: Tools > Thread::Insight > Disable Thread::Insight; or in PowerShell: &amp; &quot;$(MSBuildThisFileDirectory)Set-ThreadInsight.ps1&quot; -Project &quot;$(MSBuildProjectFullPath)&quot; -Configuration &quot;$(Configuration)&quot; -Platform &quot;$(Platform)&quot; -Enabled $false)." />
+  </Target>
+  <Target Name="ThreadInsightReleaseGuard" BeforeTargets="PrepareForBuild"
+          Condition="'$(ThreadInsightRuntime)' == 'true' and '$(ThreadInsightDebugBuild)' != 'true' and '$(ThreadInsightAllowRelease)' != 'true'">
+    <Error Code="THREADINSIGHT001"
+           Text="Thread::Insight is on for $(ProjectName) in $(Configuration)|$(Platform), not a debug build (a Release build): the program would ship with the Thread::Insight runtime. Switch it off for this configuration (Visual Studio: Tools > Thread::Insight > Disable Thread::Insight; or in PowerShell: &amp; &quot;$(MSBuildThisFileDirectory)Set-ThreadInsight.ps1&quot; -Project &quot;$(MSBuildProjectFullPath)&quot; -Configuration &quot;$(Configuration)&quot; -Platform &quot;$(Platform)&quot; -Enabled $false), or set ThreadInsightAllowRelease=true if you mean it." />
+  </Target>
+
+  <!-- One line per project in the build output, so it can be seen whether ThreadInsight is on. -->
+  <Target Name="ThreadInsightReport" BeforeTargets="PrepareForBuild">
+    <Message Importance="high" Condition="'$(ThreadInsightEnabled)' == 'true'"
+             Text="Thread::Insight: enabled for $(ProjectName) ($(Configuration)|$(Platform)), runtime from $(ThreadInsightDir)" />
+    <Message Importance="high" Condition="'$(ThreadInsightEnabled)' != 'true' and '$(ThreadInsightLinkOnly)' == 'true'"
+             Text="Thread::Insight: runtime only for $(ProjectName) ($(Configuration)|$(Platform)): it uses a project with Thread::Insight" />
+    <Message Importance="high" Condition="'$(ThreadInsightRuntime)' != 'true'"
+             Text="Thread::Insight: OFF for $(ProjectName) in $(Configuration)|$(Platform) (switched on for another configuration?)" />
+    <Warning Condition="'$(ThreadInsightRuntime)' == 'true' and !Exists('$(ThreadInsightDir)ThreadInsightRuntime.lib')"
+             Text="Thread::Insight: $(ThreadInsightDir)ThreadInsightRuntime.lib not found - check ThreadInsightDir." />
+    <Warning Code="THREADINSIGHT003" Condition="'$(ThreadInsightEnabled)' == 'true' and '$(ThreadInsightHooks)' != 'true'"
+             Text="Thread::Insight can't show the calls of $(ProjectName): the project is built with Clang. It needs the Microsoft compiler (project properties: General > Platform Toolset, for example v143)." />
+  </Target>
+
+  <!-- Programs need ThreadInsightRuntime.dll next to them. After every build (not only after linking), so a
+       newer runtime also reaches programs that are already up to date. Before a post-build step: one that runs the
+       program (unit tests, CMake's gtest_discover_tests) failed, the DLL was not there yet (a target runs once:
+       after the build only where there was no such step). Next to the file the linker writes (Link.OutputFile), which
+       some projects have in another folder than $(OutDir): such a program did not start. -->
+  <Target Name="ThreadInsightCopyRuntime" BeforeTargets="PostBuildEvent" AfterTargets="Build"
+          Condition="'$(ThreadInsightRuntime)' == 'true' and ('$(ConfigurationType)' == 'Application' or '$(ConfigurationType)' == 'DynamicLibrary')">
+    <ItemGroup><_ThreadInsightLinked Include="%(Link.OutputFile)" /></ItemGroup>
+    <Copy SourceFiles="$(ThreadInsightDir)ThreadInsightRuntime.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ThreadInsightDir)ThreadInsightRuntime.dll" DestinationFolder="%(_ThreadInsightLinked.RootDir)%(_ThreadInsightLinked.Directory)" SkipUnchangedFiles="true" Condition="'@(_ThreadInsightLinked)' != ''" />
+    <Copy SourceFiles="$(ThreadInsightDir)ThreadInsightRuntime.pdb" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('$(ThreadInsightDir)ThreadInsightRuntime.pdb')" />
+  </Target>
+</Project>

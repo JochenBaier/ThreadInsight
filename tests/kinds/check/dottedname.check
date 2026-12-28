@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: threadnames
+as: Sample.OrderEngine
+args: --runtime 25
+after: 8
+# ---- expectations
+# A program with a dot in its name: no part of it in the text for others (its last part was taken for the file's extension).
+has: module Sample.OrderEngine.exe
+has: init/exit of Sample.OrderEngine, before main
+anonhas: module M1.exe
+anonhas: init/exit of M1.exe, before main
+anonnot: Sample
+anonnot: OrderEngine

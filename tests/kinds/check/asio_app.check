@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: asio_app
+args: --runtime 60
+# ---- expectations
+# asio: one io_context thread, a condition_variable archiver, asio's own timer thread.
+has: box (relay::IoRunner::run)
+has: box (relay::Archiver::run)
+has: relay::Session::onRead
+has: GetQueuedCompletionStatus
+has: box (win_thread_function) of kind library thread (win_thread_function)
+# a condition_variable::wait predicate is no event-loop handler
+count: 0 0 condition_variable::wait → relay
+# Server side: its clients; client side: the socket it connected to
+has: endpoint box <clients on :
+has: connect  x
+count: 1 1 connect .*writes <socket 127\.0\.0\.1:\d+>
+# A thread with only library code keeps the library frames above its OS calls (its only context)
+has: boost::asio::detail::win_iocp_io_context::timer_thread_function::operator()

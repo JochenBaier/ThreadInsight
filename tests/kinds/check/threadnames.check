@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: threadnames
+args: --runtime 40
+after: 14
+# ---- expectations
+# What threads and functions are called (threadnames\main.cpp): no two rows with one name, no thread that changes its name
+# and starts counting again, no worker taken for the main thread.
+exactorder: threadnames.expected
+viewer: --dump-levels 300
+treecount: 1 1 ^  main  threads 1
+# Two lines logged at its start do not name a thread for good. No class of the program is a namespace.
+treecount: 1 1 ^  cc_run_batch  threads 2
+treecount: 0 0 ^  cc_log_line  threads
+# A second function of a thread's name: both told apart, no thread left under the bare name.
+treecount: 1 1 ^  cc_ThreadProc \[main.cpp\]  threads 1
+treecount: 1 1 ^  cc_ThreadProc \[names.cpp\]  threads 1
+treecount: 0 0 ^  cc_ThreadProc  threads
+treecount: 0 0 \[ns [^,]
+# A global object's initializer says which one.
+has: dynamic initializer for 'g_title'  x1
+# ... and the lambda in one, in a file compiled as C++17.
+treehas: dynamic initializer for 'g_made' (lambda, line 38)
+# A thread that runs a lambda of a function in an anonymous namespace, compiled as C++17: named after the function.
+treecount: 1 1 ^  cc_start_side \(lambda, line 60\)  threads 1
+treecount: 0 0 ^  lambda
+# The text for others (Save anonymized): no name of the program, of a function, a file or a thread.
+has: "cc_quiet"
+anonhas: workspace rows: F
+anonnot: cc_
+anonnot: main.cpp
+anonnot: threadnames
+# One between two functions of one name is in neither of them.
+treenot: cc_twice (lambda
+treehas: dynamic initializer for 'g_side' (lambda, line 63)

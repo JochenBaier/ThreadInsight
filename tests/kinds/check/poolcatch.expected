@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# Every cc_ function on every path of poolcatch (poolcatch\main.cpp) and its calls, as in callcounts.expected.
+main = 1
+main > cc_submit = 400
+cc_fetch = 400
+cc_fetch > cc_parse = 400
+cc_item = 400
+cc_item > cc_store = 400

@@ -1,0 +1,22 @@
+Thread::Insight's viewer contains these open source parts. All are under the MIT License.
+The original license file of each part, with its copyright notice, is in the folder "licenses".
+
+Fluent.Ribbon 11.0.2 (the ribbon: Fluent.dll)
+  https://github.com/fluentribbon/Fluent.Ribbon
+  licenses/Fluent.Ribbon-LICENSE.txt
+
+ControlzEx 7.0.3 (window frame and themes, used by Fluent.Ribbon: ControlzEx.dll)
+  https://github.com/ControlzEx/ControlzEx
+  licenses/ControlzEx-LICENSE.txt
+
+Microsoft.Xaml.Behaviors.Wpf 1.1.135 (used by ControlzEx: Microsoft.Xaml.Behaviors.dll)
+  https://github.com/microsoft/XamlBehaviorsWpf
+  licenses/Microsoft.Xaml.Behaviors.Wpf-LICENSE.txt
+
+Fluent UI System Icons (the icons, as vector shapes in the code)
+  https://github.com/microsoft/fluentui-system-icons
+  licenses/FluentUI-System-Icons-LICENSE.txt
+
+.NET Runtime (the program that starts the viewer: ThreadInsight.exe)
+  https://github.com/dotnet/runtime
+  licenses/dotnet-runtime-LICENSE.txt

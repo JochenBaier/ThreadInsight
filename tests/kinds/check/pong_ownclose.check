@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pong
+args: --runtime 60
+viewer: --test-threads "pong::Player::run;ownbox>aimShot;own:left player>Own box;ownclose"
+# ---- expectations
+# As pong_ownmenu, then the left player's own aimShot box closed (its ×, 16 s in): the player is back in the shared aimShot
+# box, which has its Threads menu again (as the players' box).
+count: 1 1 ^\s+box \(pong::Player::aimShot\) of kind pong::Player::run: .*\(threads menu\)
+count: 0 0 of kind pong::Player::run · T
+count: 2 2 \(threads menu\)

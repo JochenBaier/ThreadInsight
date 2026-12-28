@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pong
+args: --runtime 60
+viewer: --test-threads "pong::Player::run;left player>Own box;right player>Own box"
+# ---- expectations
+# The left player in a box of its own ("Own box" in the box's Threads menu, 8 s in); then the right player is alone in the
+# players' box, which has no Threads menu any more (one thread: only its name), so the second "Own box"
+# (12 s in) finds no menu: "threads menu: no box of pong::Player::run" in %TEMP%\threadinsight-testthreads.log. Each box only its
+# own thread's calls (both play the same way: predictArrival, aimShot in each box) and its own arrows to and from the game.
+# The game's SetEvent and its wait have one button to the players, not one more for the own box.
+count: 1 1 ^\s+box \(pong::Player::run\) of kind pong::Player::run · T \d+:
+has: box (pong::Player::run): 
+count: 0 0 \(threads menu\)
+treecount: 1 1 ^  pong::Player::run · T \d+  threads 1 
+treecount: 1 1 ^  pong::Player::run  threads 1 
+treecount: 2 2 ^\s+pong::Player::predictArrival  #
+treecount: 2 2 ^\s+pong::Player::aimShot  #
+treecount: 1 1 ^  link pong::Game::run #\d+ -> pong::Player::run · T \d+ #
+treecount: 1 1 ^  link pong::Player::run · T \d+ #\d+ -> pong::Game::run #
+treecount: 1 1 ^  link pong::Game::run #\d+ -> pong::Player::run #
+treecount: 1 1 ^  link pong::Player::run #\d+ -> pong::Game::run #
+count: 1 1 ^\s+row   SetEvent .*\[→ pong::Player::run ×\d+\]\s*$
+count: 1 1 ^\s+row   WaitForMultipleObjects .*\[← pong::Player::run SetEvent ×\d+\]\s*$
+count: 0 0 (\[[→←] pong::Player::run [^\]]*\].*){2}
+wakes: 1

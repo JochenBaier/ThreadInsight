@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: cpu_pool
+args: --runtime 60
+# ---- expectations
+# The workers' round (pop, render, push) are steps, not alternatives (a library call made twice a
+# round doubled the rounds).
+has: box (cpu::Worker::run)
+count: 0 0 cpu::MandelbrotRenderer::renderTile  x\d+  \(.*\), .*: split
+# FrameCollector::accumulate is called for every pixel (muted) and prints every 20,000th call: its
+# calls come from the runtime's pair table (millions), not the few recorded before it was muted
+count: 1 9 cpu::FrameCollector::accumulate.* x\d{7,}
+has: (muted)
+# addPixels is called by run (per tile) and by finishFrame (4 pixels per frame, one is printed): the
+# pair table counts addPixels → accumulate in the whole kind; the row under finishFrame (addPixels
+# called < 1000 times) gets only its share, not millions
+has: row   cpu::FrameCollector::accumulate  x
+count: 0 0 step  cpu::FrameCollector::accumulate → WriteFile .*frames: x\d{6,}

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: mutedplace
+args: --runtime 60
+# ---- expectations
+# hot (muted) called from two places on one thread: prepare → step → hot once at the start (20,000 calls),
+# tick → step → hot all the time in the loop (about 500,000 a second). The runtime counts the pair step → hot,
+# not the place: prepare's count went on growing with the loop's calls (millions), the loop's was "x0"
+# prepare's stays in the tens of thousands, the loop has the millions.
+# greet → step → hot: one call at the start, recorded (hot not muted yet): exactly 1, not a share of the
+# pair's calls by the few recorded ("x31" in a large program).
+count: 1 1 row   hot  x[1-9]\d{4} \(muted\)
+count: 1 1 row   hot  x[1-9]\d{6,} \(muted\)
+count: 1 1 row   hot  x1 \(muted\)
+not: row   hot  x0

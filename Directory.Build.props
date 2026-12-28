@@ -1,0 +1,19 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<Project>
+  <!-- Everything the C# projects build goes to build\ (bin\<project>, obj\<project>), not next to their sources.
+       Only C# projects: the test programs' C++ projects (CMake, in build\kinds) keep their own folders. -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <BaseOutputPath>$(MSBuildThisFileDirectory)build\bin\$(MSBuildProjectName)\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)build\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <!-- One version for the viewer and the extension: the extension's manifest has it (src\ThreadInsight.Vsix\build-vsix.cmd 1.0.0 sets it). -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)src\ThreadInsight.Vsix\source.extension.vsixmanifest')), '(?&lt;=&lt;Identity Id="[^"]*" Version=")[0-9.]+'))</Version>
+    <!-- The files' details in Windows (the runtime's: src\ThreadInsight.Runtime\version.rc). Each project says what it is: AssemblyTitle. -->
+    <Product>Thread::Insight</Product>
+    <Company>Thread::Insight</Company>
+    <Copyright>Copyright (c) 2026 Jochen Baier</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- The released files name no folder of the PC they were built on. -->
+    <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: plant
+args: --mutex-inversion-after 5 --runtime 60
+# ---- expectations
+# The storage indexer and cleaner deadlock on two std::mutex (SRW locks inside).
+count: 1 9 \d+ stuck \(deadlock\)

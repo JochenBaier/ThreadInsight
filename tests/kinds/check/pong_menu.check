@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pong
+args: --runtime 60
+viewer: --test-threads "pong::Player::run;mouse;left player>Own box;close;right player>Own box"
+# ---- expectations
+# The mouse moving on over the page all the while (a new page waits for it to rest, not one with an own box asked for).
+# One player at a time in a box of its own, through the players' Threads menu: the left one (12 s in), back with its own
+# box's x (16 s in), then the right one (20 s in; the clicks and what the menus listed: %TEMP%\threadinsight-testthreads.log).
+# The right player's own box: only its calls; the players' box keeps the left one, without the right one's calls (both
+# boxes play the same way: predictArrival, aimShot in each); each box its own arrows to and from the game.
+count: 1 1 ^\s+box \(pong::Player::run\) of kind pong::Player::run · T \d+:
+has: box (pong::Player::run): 
+treecount: 1 1 ^  pong::Player::run · T \d+  threads 1 
+treecount: 1 1 ^  pong::Player::run  threads 1 
+treecount: 2 2 ^\s+pong::Player::predictArrival  #
+treecount: 2 2 ^\s+pong::Player::aimShot  #
+treecount: 1 1 ^  link pong::Game::run #\d+ -> pong::Player::run · T \d+ #
+treecount: 1 1 ^  link pong::Player::run · T \d+ #\d+ -> pong::Game::run #
+treecount: 1 1 ^  link pong::Game::run #\d+ -> pong::Player::run #
+treecount: 1 1 ^  link pong::Player::run #\d+ -> pong::Game::run #
+wakes: 1

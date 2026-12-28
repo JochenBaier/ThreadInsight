@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: shortthreads
+args: --runtime 60 --life-min 5 --life-max 20
+# ---- expectations
+# Threads that live 5-20 ms (with their jobs ~100 ms, about one update): ~30 a second, ~900 by the
+# snapshot. Each is counted once. Before: a new thread's events went on the ended thread's stack in
+# a reused slot (x1280 for 908 threads); then threads that ended before an update saw them, and the
+# last events of ended threads, were left out (x822 of 922); then threads passing one slot
+# between two reads (x908 of 921). Freed slots now rest 2 s before reuse: all (x913 of 913).
+has: box (server::ConnectionHandler::run)
+count: 1 1 frame server::ConnectionHandler::run  x(8[5-9]\d|9\d\d)  

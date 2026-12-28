@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">The event ring</title>
+<desc id="d">The thread writes at one end, the viewer reads behind it; when it is full the oldest events are overwritten and counted as lost.</desc>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="519" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+<text x="20" y="34" font-size="15" fill="#1f2937" font-weight="600">One event (32 bytes)</text>
+<rect x="20" y="46" width="190" height="48" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<text x="30" y="66" font-size="13.5" fill="#1f2937" font-weight="600">time</text>
+<text x="30" y="84" font-size="12.5" fill="#4b5563">time stamp counter</text>
+<rect x="210" y="46" width="230" height="48" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<text x="220" y="66" font-size="13.5" fill="#1f2937" font-weight="600">function</text>
+<text x="220" y="84" font-size="12.5" fill="#4b5563">its address</text>
+<rect x="440" y="46" width="250" height="48" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<text x="450" y="66" font-size="13.5" fill="#1f2937" font-weight="600">object</text>
+<text x="450" y="84" font-size="12.5" fill="#4b5563">this, or the handle</text>
+<rect x="690" y="46" width="250" height="48" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<text x="700" y="66" font-size="13.5" fill="#1f2937" font-weight="600">depth, enter or exit</text>
+<text x="700" y="84" font-size="12.5" fill="#4b5563">for a wait: how it ended</text>
+<text x="20" y="134" font-size="15" fill="#1f2937" font-weight="600">Normal</text>
+<rect x="20" y="146" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="66" y="146" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="112" y="146" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="158" y="146" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="204" y="146" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="250" y="146" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="296" y="146" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="342" y="146" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="388" y="146" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="434" y="146" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="480" y="146" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="526" y="146" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<path d="M204 208L204 183" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<text x="204" y="224" font-size="12.5" fill="#c2410c" text-anchor="middle">viewer reads here</text>
+<path d="M388 208L388 183" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#a1)"/>
+<text x="388" y="224" font-size="12.5" fill="#2563eb" text-anchor="middle">thread writes here</text>
+<text x="596" y="158" font-size="13" fill="#4b5563">Green: written, not read yet.</text>
+<text x="596" y="176" font-size="13" fill="#4b5563">No locks: the thread writes an event, then raises</text>
+<text x="596" y="194" font-size="13" fill="#4b5563">“events written”. The viewer publishes how far</text>
+<text x="596" y="212" font-size="13" fill="#4b5563">it has read.</text>
+<text x="20" y="256" font-size="15" fill="#1f2937" font-weight="600">More than half unread</text>
+<rect x="20" y="268" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="66" y="268" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="112" y="268" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="158" y="268" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="204" y="268" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="250" y="268" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="296" y="268" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="342" y="268" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="388" y="268" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="434" y="268" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="480" y="268" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<rect x="526" y="268" width="46" height="34" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<path d="M112 330L112 305" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<text x="112" y="346" font-size="12.5" fill="#c2410c" text-anchor="middle">viewer reads here</text>
+<path d="M480 330L480 305" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#a1)"/>
+<text x="480" y="346" font-size="12.5" fill="#2563eb" text-anchor="middle">thread writes here</text>
+<text x="596" y="280" font-size="13" fill="#4b5563">The thread mutes functions much earlier now:</text>
+<text x="596" y="298" font-size="13" fill="#4b5563">8 calls in 30 to 70 ms are enough. They are</text>
+<text x="596" y="316" font-size="13" fill="#4b5563">still counted in the pair table.</text>
+<text x="20" y="378" font-size="15" fill="#1f2937" font-weight="600">Full</text>
+<rect x="20" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="66" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="112" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="158" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="204" y="390" width="46" height="34" rx="0" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="227" y="412" font-size="12" fill="#b91c1c" text-anchor="middle">lost</text>
+<rect x="250" y="390" width="46" height="34" rx="0" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="273" y="412" font-size="12" fill="#b91c1c" text-anchor="middle">lost</text>
+<rect x="296" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="342" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="388" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="434" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="480" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<rect x="526" y="390" width="46" height="34" rx="0" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<path d="M296 452L296 427" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#a1)"/>
+<text x="296" y="468" font-size="12.5" fill="#2563eb" text-anchor="middle">thread writes here</text>
+<text x="596" y="402" font-size="13" fill="#4b5563">Red: overwritten before the viewer read them.</text>
+<text x="596" y="420" font-size="13" fill="#4b5563">The program does not wait; the viewer shows</text>
+<text x="596" y="438" font-size="13" fill="#4b5563">how many were lost. Only at a start under the</text>
+<text x="596" y="456" font-size="13" fill="#4b5563">viewer a thread waits for it, up to 100 ms.</text>
+<text x="20" y="502" font-size="13" fill="#4b5563">After the last place the thread goes on at the first one. Memory is taken in steps of 64 KB on the first round.</text>
+</svg>

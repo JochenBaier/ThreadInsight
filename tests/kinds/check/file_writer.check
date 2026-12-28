@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: file_writer
+args: --runtime 60
+# ---- expectations
+has: box (files::Writer::run)
+has: files::RotatingCsvSink::flush  x
+has: kinds::WorkQueue::pop  x
+has: SleepConditionVariableSRW  x
+has: endpoint box <files data\*.csv>

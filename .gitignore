@@ -1,0 +1,19 @@
+# Everything built: build\ (runtime and integration, C# bin/obj, test programs, the extension)
+build/
+bin/
+obj/
+out/
+x64/
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.exp
+*.obj
+
+# Visual Studio and per-user MSBuild files (the ThreadInsight switch lives in .vcxproj.user)
+.vs/
+*.user
+
+*.log

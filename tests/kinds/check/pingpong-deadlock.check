@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pingpong
+args: --deadlock-after 5 --runtime 60
+# ---- expectations
+# The responder forgets to answer once: both wait for each other, a deadlock between two kinds as far as their usual wakers
+# tell (events have no owner: "probably")
+# (still found after same-kind wakers no longer count as one).
+count: 1 9 \d+ stuck \(probably deadlocked\)

@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: printapp
+args: --runtime 60
+# ---- expectations
+# printlib.dll's asio thread with named handlers, the clerk's API calls.
+has: Printer::HandleTimer
+has: Printer::HandleWrite
+has: Printer::HandleRead
+# The connect at the start (in the first second) is deeper than the start's recording depth (16,
+# until the viewer sets its own) since Printer::Run calls io_context::run through Loop and RunIo: its
+# OS calls (WSARecv, WSASend) bring their callers along (the runtime's record_callers), so the handler
+# is there with its real path. Before, the viewer guessed the callers of such deep OS calls: a read
+# handler's path x0 under the write completion (mf::operator() calls both).
+count: 1 1 ^ +row   print::Printer::HandleConnect  x1
+count: 0 0 print::Printer::HandleRead  x0
+has: start: app::Clerk::run started print::Printer::Run x1 in Printer::Printer
+count: 1 1 ^ *box \(win_thread_function\)
+has: row   Print_Open  x
+has: row   Print_StartDocument  x
+has: row   Print_Text  x
+has: row   Print_Image  x
+has: row   Print_Table  x
+has: row   Print_Label  x
+# The printer socket: read where the read starts (WSARecv, below StartRead), written in Printer::Write (WSASend)
+count: 1 9 WSARecv .*reads <socket 127\.0\.0\.1:\d+>
+# (the jobs' writes, the poll cycle's requests, and what came while writing in HandleWrite)
+count: 1 9 WSASend .*writes <socket 127\.0\.0\.1:\d+>
+# printlib.dll's global objects are made on the main thread before main (Settings reads printlib.ini
+# with many calls): main is still main, in the exe's band, not named after an initializer.
+count: 1 1 ^  box \(main\): now
+count: 0 0 of kind dynamic initializer
+# "Static initialization": also the library's objects in printlib.dll (loaded at the start), as for a DLL loaded with LoadLibrary.
+has: init/exit of printlib, before main (
+has: dynamic initializer for 'g_printers'  x1
+has: dynamic initializer for 'winsock_init_instance'  x1
+has: reads <files Debug\*.ini>
+# Own frames between the io thread's entry and io_context::run (Printer::Run → Loop → RunIo): the
+# short handlers are still the event loop's (above: HandleTimer, HandleWrite, HandleConnect).
+has: print::Printer::RunIo
+# Office::Start's own start is lost (a burst of calls at the start): it ran once; its calls
+# (Warmup, ReadSetting x2, the clerk's start) are its steps, not alternatives.
+count: 1 2 ^ +row   app::Office::ReadSetting  x
+count: 0 0 ^ +box \(app::Office::(Start|Warmup|ReadSetting)
+# Start's own start is recorded (it waits 200 ms first), then the burst loses events: restored after
+# the gap, its return must not count it a second time (x2 split its one-time calls).
+count: 0 0 Office::Start  x2
+# What a handler does is shown however short (the work of an event-loop program is in its handlers):
+# HandleTimer's CheckTimeouts and StartTimer (0.03-0.05 ms) as its steps, HandleWrite's Write.
+count: 1 2 ^ +row   print::Printer::CheckTimeouts  x
+count: 1 2 ^ +row   print::Printer::StartTimer  x
+# (the start's HandleConnect → Write too; the box has the whole call tree: Write where Transmit calls it as well)
+count: 1 6 ^ +(frame|row) +print::Printer::Write  x
+# HandleWrite tells the user through virtual methods of a handler passed as a parameter, a chain five
+# own levels deep (one call each), then the sink's work (behind the compiler's this-adjusting thunk):
+# all of it, a chain costs no room (the user's callbacks were cut off after three levels).
+count: 1 1 ^ +row   print::Listener::Notify  x
+count: 1 1 ^ +row   print::Sink::Notify  x
+count: 1 1 ^ +row   print::Sink::Count  x
+count: 1 1 ^ +row   print::Sink::Account  x
+# HandleRead decodes the answer (four levels of four ways): its work shows down to three levels of
+# alternatives (OnAnswer's, Decoder::Run<0,0>'s four as rows with their share; Decode calls one
+# function, no level), not 256 boxes (the page took seconds and froze).
+count: 1 1 ^ +row   print::Printer::Decoder::Run<0,0>  x
+count: 4 4 ^ +row   print::Printer::Decoder::Run<1,\d>  x\d+ .* in \d+ % of the calls
+count: 0 0 ^ +box \(print::Printer::Decoder
+# Short checks in some calls only (Validate 75 %, Scale 65 %, Store 50 %): rows with their share, no box
+# each (a handler split into eight boxes of one such frame each).
+count: 1 1 print::Printer::Validate  x\d+ .* in \d+ % of the calls
+count: 1 1 print::Printer::Store  x\d+ .* in \d+ % of the calls
+count: 0 0 ^ +box \(print::Printer::(Validate|Scale|Store)\)
+# A handler's call made only in its first seconds (CheckIdent: the printer's first answers) stays a place
+# with its frames of then: the ways' counts are from this update's nodes (every row of a read
+# handler said "< 1 % of the calls"; here the read's way said x2 of 26 reads and HandleRead's
+# whole calls were 2, its ways told by rounds).
+has: print::Printer::CheckIdent
+count: 1 9 boost::asio::detail::win_iocp_socket_recv_op::do_complete  x\d+ .* in \d+ % of the calls
+# Call lines left of the rows (and "calls of" in the text): who makes which calls one after another.
+# HandleWrite calls OnWritten, then Write (Write is not called by Sink::Account above it); Sink::Notify
+# calls Count, then Account.
+count: 1 1 calls of print::Printer::HandleWrite \(row \d+\): .*print::Printer::OnWritten \(row \d+\), .*print::Printer::Write \(row \d+\)
+count: 1 1 calls of print::Sink::Notify \(row \d+\): print::Sink::Count \(row \d+\), print::Sink::Account \(row \d+\)
+# The poll cycle: a timer handler with three levels of several calls
+# (HandlePoll → Update → SendRequests), shares, chains two and three deep, a write to the printer.
+count: 1 1 calls of print::Printer::HandlePoll \(row \d+\): .*print::Printer::Update
+count: 1 1 calls of print::Printer::Update \(row \d+\): .*print::Printer::SendRequests
+count: 1 1 calls of print::Printer::SendRequests \(row \d+\): .*print::Printer::Transmit \(row
+# The program's C callback, a function pointer in a struct set through the API (Print_SetHandlers),
+# called by the library's io_context thread in HandleRead; short, no OS call.
+count: 1 9 row   OnPagePrinted  x\d+

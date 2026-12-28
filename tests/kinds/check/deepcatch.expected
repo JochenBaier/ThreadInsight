@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# Every cc_ function on every path of deepcatch (deepcatch\main.cpp) and its calls, as in callcounts.expected.
+main = 1
+main > cc_rounds = 1
+main > cc_rounds > cc_direct_large = 50
+main > cc_rounds > cc_direct_large > cc_work = 150
+main > cc_rounds > cc_direct_large > cc_work > cc_work = 50
+main > cc_rounds > cc_direct_small = 50
+main > cc_rounds > cc_direct_small > cc_work = 150
+main > cc_rounds > cc_direct_small > cc_work > cc_work = 50
+main > cc_rounds > cc_deeper_large = 50
+main > cc_rounds > cc_deeper_large > cc_work = 150
+main > cc_rounds > cc_deeper_large > cc_work > cc_work = 100
+main > cc_rounds > cc_deeper_small = 50
+main > cc_rounds > cc_deeper_small > cc_work = 150
+main > cc_rounds > cc_deeper_small > cc_work > cc_work = 100

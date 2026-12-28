@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: iocp_app
+args: --runtime 60
+# ---- expectations
+has: box (market::IoThread::run)
+has: market::PricingService::onQuote
+has: GetQueuedCompletionStatus

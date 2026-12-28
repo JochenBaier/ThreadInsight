@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# As longstart, below a framework's WinMain without hooks (as MFC's): the main thread's name is not known before its first
+# function ran; on the page meanwhile by its id.
+app: frameapp
+args: --before 8 --runtime 20 --calls 300000
+after: 4
+# ---- expectations
+count: 1 1 ^  box \(T \d+\): \(no recorded frames\) now 
+has: box (stationlib::Station::poll): now 1
+not: box (longstart::Maps
+# WinMain is a library's without hooks, the program's own functions have them: not said to be without Thread::Insight.
+count: 0 0 ^notice:

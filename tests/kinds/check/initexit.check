@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: initexit
+args: --runtime 3
+after: 12
+viewer: --init-exit-picture --source-of initialize_datatype_map
+# ---- expectations
+# Global objects that do something before and after main (pugixml): no box each on the page, but
+# all of them in "Static initialization" per module, in the order they ran; the ones worth a look
+# (a millisecond or more, OS calls) marked (*).
+has: init/exit of initexit, before main (5):
+has: dynamic initializer for 'g_datatypes'  x1
+has: dynamic initializer for 'g_config'  x1
+has: init/exit of initexit, after main (5):
+has: dynamic atexit destructor for 'g_log'  x1
+count: 1 1 dynamic atexit destructor for 'g_log' .*OS: CreateFileW, WriteFile.*\*$
+# Library code as well: an object of a library in the program (asio's), a std::map of the program in a namespace.
+has: dynamic initializer for 'winsock_init_instance'  x1
+has: dynamic atexit destructor for 'winsock_init_instance'  x1
+has: dynamic atexit destructor for 'g_datatypes'  x1
+not: box (initexit::Log::~Log)
+not: box (initexit::Registry::~Registry)

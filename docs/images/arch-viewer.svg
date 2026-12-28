@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">The viewer&#x27;s threads</title>
+<desc id="d">Drain thread, queue, poll thread with its steps, snapshot, UI thread, and the feedback to the runtime.</desc>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="539" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+<rect x="16" y="16" width="190" height="508" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<text x="30" y="42" font-size="16" fill="#15803d" font-weight="600">Shared memory</text>
+<rect x="30" y="60" width="162" height="60" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="111.0" y="95.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Event rings</text>
+<rect x="30" y="210" width="162" height="60" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="111.0" y="245.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Pair tables</text>
+<rect x="30" y="300" width="162" height="60" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="111.0" y="335.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">OS block</text>
+<rect x="30" y="440" width="162" height="64" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="111.0" y="468.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Recording depth,</text>
+<text x="111.0" y="486.0" font-size="12.5" fill="#4b5563" text-anchor="middle">mute table</text>
+<rect x="246" y="16" width="698" height="122" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4"/>
+<text x="260" y="42" font-size="16" fill="#c2410c" font-weight="600">Drain thread</text>
+<rect x="260" y="60" width="190" height="60" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="355.0" y="86.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Read all rings</text>
+<text x="355.0" y="104.0" font-size="12.5" fill="#4b5563" text-anchor="middle">every 10 to 50 ms</text>
+<path d="M192 90L258 90" fill="none" stroke="#15803d" stroke-width="1.8" marker-end="url(#a2)"/>
+<rect x="560" y="66" width="58" height="48" rx="0" fill="#fef9c3" stroke="#a16207" stroke-width="1.4"/>
+<text x="589" y="95" font-size="12.5" fill="#4b5563" text-anchor="middle">read</text>
+<rect x="618" y="66" width="58" height="48" rx="0" fill="#fef9c3" stroke="#a16207" stroke-width="1.4"/>
+<text x="647" y="95" font-size="12.5" fill="#4b5563" text-anchor="middle">read</text>
+<rect x="676" y="66" width="58" height="48" rx="0" fill="#fef9c3" stroke="#a16207" stroke-width="1.4"/>
+<text x="705" y="95" font-size="12.5" fill="#4b5563" text-anchor="middle">read</text>
+<rect x="734" y="66" width="58" height="48" rx="0" fill="#fef9c3" stroke="#a16207" stroke-width="1.4"/>
+<text x="763" y="95" font-size="12.5" fill="#4b5563" text-anchor="middle">read</text>
+<rect x="792" y="66" width="58" height="48" rx="0" fill="#fef9c3" stroke="#a16207" stroke-width="1.4"/>
+<text x="821" y="95" font-size="12.5" fill="#4b5563" text-anchor="middle">read</text>
+<rect x="850" y="66" width="58" height="48" rx="0" fill="#fef9c3" stroke="#a16207" stroke-width="1.4"/>
+<text x="879" y="95" font-size="12.5" fill="#4b5563" text-anchor="middle">…</text>
+<text x="560" y="58" font-size="13" fill="#1f2937" font-weight="600">Queue: up to 32 million events, none is dropped</text>
+<path d="M450 90L558 90" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<rect x="246" y="158" width="698" height="250" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4"/>
+<text x="260" y="184" font-size="16" fill="#c2410c" font-weight="600">Poll thread: one update after the other</text>
+<rect x="260" y="204" width="126" height="72" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="270" y="232" font-size="13" fill="#1f2937" font-weight="600">1  Take events</text>
+<text x="270" y="253" font-size="12.5" fill="#4b5563">about 0.5 s of work</text>
+<rect x="398" y="204" width="114" height="72" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="408" y="232" font-size="13" fill="#1f2937" font-weight="600">2  Copy the</text>
+<text x="408" y="253" font-size="13" fill="#1f2937" font-weight="600">pair tables</text>
+<rect x="524" y="204" width="128" height="72" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="534" y="232" font-size="13" fill="#1f2937" font-weight="600">3  Who is who</text>
+<text x="534" y="253" font-size="12.5" fill="#4b5563">names, kinds</text>
+<rect x="664" y="204" width="128" height="72" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="674" y="232" font-size="13" fill="#1f2937" font-weight="600">4  Follow events</text>
+<text x="674" y="253" font-size="12.5" fill="#4b5563">stacks, waits, trees</text>
+<rect x="804" y="204" width="126" height="72" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="814" y="232" font-size="13" fill="#1f2937" font-weight="600">5  Snapshot</text>
+<text x="814" y="253" font-size="12.5" fill="#4b5563">for the window</text>
+<path d="M386 240L397 240" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<path d="M512 240L523 240" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<path d="M652 240L663 240" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<path d="M792 240L803 240" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<path d="M589 114L589 148L323 148L323 202" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<path d="M192 240L226 240L226 294L455 294L455 278" fill="none" stroke="#15803d" stroke-width="1.8" marker-end="url(#a2)"/>
+<path d="M192 330L588 330L588 278" fill="none" stroke="#15803d" stroke-width="1.8" marker-end="url(#a2)"/>
+<rect x="664" y="318" width="266" height="72" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="676" y="342" font-size="13" fill="#1f2937" font-weight="600">6  What to record from now on</text>
+<text x="676" y="364" font-size="12.5" fill="#4b5563">hot functions, depth of the waits + 3</text>
+<path d="M728 276L728 316" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<path d="M664 372L226 372L226 472L194 472" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)" stroke-dasharray="6 4"/>
+<text x="440" y="364" font-size="12.5" fill="#c2410c" text-anchor="middle">back to the runtime</text>
+<rect x="246" y="428" width="698" height="96" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4"/>
+<text x="260" y="454" font-size="16" fill="#c2410c" font-weight="600">UI thread</text>
+<rect x="400" y="444" width="250" height="64" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="412" y="468" font-size="13.5" fill="#1f2937" font-weight="600">Newest snapshot only</text>
+<text x="412" y="489" font-size="12.5" fill="#4b5563">older ones are skipped</text>
+<rect x="690" y="444" width="240" height="64" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="702" y="468" font-size="13.5" fill="#1f2937" font-weight="600">Build and draw the page</text>
+<text x="702" y="489" font-size="12.5" fill="#4b5563">at most 4 times a second</text>
+<path d="M650 476L688 476" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+<path d="M867 276L867 300L938 300L938 418L525 418L525 442" fill="none" stroke="#c2410c" stroke-width="1.8" marker-end="url(#a3)"/>
+</svg>

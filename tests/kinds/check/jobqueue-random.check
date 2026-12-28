@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: jobqueue
+args: --random --runtime 60
+# ---- expectations
+# One of four prints picked at random: alternatives.
+has: print::Spooler::PrintText  x
+has: print::Spooler::PrintImage  x
+has: print::Spooler::PrintTable  x
+has: print::Spooler::PrintLabel  x

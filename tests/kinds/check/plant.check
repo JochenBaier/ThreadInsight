@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: plant
+args: --runtime 60
+# ---- expectations
+# Many folders and namespaces; it starts a child process: the viewer takes plant itself.
+# WorkerPool's work runs on the Windows thread pool: a row of its box (with PPL's tasks), linked to the scheduler that
+# submits it.
+has:  of kind Windows thread pool: now 
+has: row   plant::control::WorkerPool::work  x
+count: 1 1 row   plant::control::WorkerPool::work  x.*\[← plant::control::Scheduler::run 
+count: 0 0 childMain
+# Endpoints: the named pipe to the child, the CSV files, UDP (no clients)
+has: endpoint box <pipe \plant_
+has: writes <files Temp\*.csv>
+has: reads <udp :
+count: 0 0 clients on :0
+# Pool threads between their callbacks are outside the recorded code, not "events lost"
+has: outside: between calls: in code without Thread::Insight  [
+not: place not known: its events were lost
+# Hooked too: the scheduler's waitable timer, the telemetry's SignalObjectAndWait (the child is not
+# attached: no one seen woken by it), the APCs to ApcWorker's alertable SleepEx.
+treehas: plant::control::Scheduler::run → WaitForSingleObject (timer every 50 ms)
+treehas: plant::ipc::Telemetry::run → SignalObjectAndWait
+has: [← plant::control::Scheduler::run post() ×
+has: [→ plant::util::ApcWorker::run ×
+
+# No more wakes than waits that did not time out (each link counted twice on the page once).
+wakes: 1

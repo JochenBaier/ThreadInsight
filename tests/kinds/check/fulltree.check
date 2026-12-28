@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: fulltree
+args: --runtime 15
+# ---- expectations
+# Scanner::scanAll makes 5,010 different calls: 5,000 rows, the last 10 calls without one. They are not calls of
+# scanAll (it showed 11 calls a second for 1, and a tenth of its time); the tree says how many have no row.
+treehas: FULL:
+count: 1 1 row   fulltree::Scanner::scanAll  x([1-9]|1[0-9])  

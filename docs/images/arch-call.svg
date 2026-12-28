@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">One hooked call</title>
+<desc id="d">What the runtime does when a function is entered.</desc>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="399" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+<rect x="20" y="40" width="150" height="54" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="95.0" y="63.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Function entry</text>
+<text x="95.0" y="81.0" font-size="12.5" fill="#4b5563" text-anchor="middle">calls _penter</text>
+<rect x="220" y="40" width="150" height="54" rx="6" fill="#fef9c3" stroke="#a16207" stroke-width="1.4"/>
+<text x="295.0" y="72.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Viewer there?</text>
+<path d="M170 67L218 67" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#a0)"/>
+<rect x="220" y="150" width="150" height="48" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4"/>
+<text x="295.0" y="170.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Return</text>
+<text x="295.0" y="188.0" font-size="12.5" fill="#4b5563" text-anchor="middle">a few ns</text>
+<path d="M295 94L295 148" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#a0)"/>
+<text x="305" y="126" font-size="12.5" fill="#374151">no</text>
+<rect x="420" y="30" width="230" height="74" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="535.0" y="63.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Shadow stack</text>
+<text x="535.0" y="81.0" font-size="12.5" fill="#4b5563" text-anchor="middle">find the caller, push a frame</text>
+<path d="M370 67L418 67" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#a0)"/>
+<text x="394" y="58" font-size="12.5" fill="#374151" text-anchor="middle">yes</text>
+<rect x="700" y="30" width="240" height="74" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<text x="820.0" y="63.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Pair table</text>
+<text x="820.0" y="81.0" font-size="12.5" fill="#4b5563" text-anchor="middle">count + 1 for caller → callee</text>
+<path d="M650 67L698 67" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#a0)"/>
+<rect x="700" y="150" width="240" height="60" rx="6" fill="#fef9c3" stroke="#a16207" stroke-width="1.4"/>
+<text x="820.0" y="176.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Record this call?</text>
+<text x="820.0" y="194.0" font-size="12.5" fill="#4b5563" text-anchor="middle">not too deep and not muted</text>
+<path d="M820 104L820 148" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#a0)"/>
+<rect x="700" y="262" width="240" height="60" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+<text x="820.0" y="288.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Event ring</text>
+<text x="820.0" y="306.0" font-size="12.5" fill="#4b5563" text-anchor="middle">write an enter event</text>
+<path d="M820 210L820 260" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#a0)"/>
+<text x="832" y="240" font-size="12.5" fill="#374151">yes</text>
+<rect x="420" y="156" width="150" height="48" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4"/>
+<text x="495.0" y="185.0" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">Only counted</text>
+<path d="M700 180L572 180" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#a0)"/>
+<text x="636" y="171" font-size="12.5" fill="#374151" text-anchor="middle">no</text>
+<rect x="20" y="232" width="620" height="146" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4"/>
+<text x="36" y="258" font-size="14" fill="#1f2937" font-weight="600">The exit (_pexit) does the reverse</text>
+<text x="36" y="282" font-size="13" fill="#4b5563">1. Pop the frame. Frames that an exception left behind are dropped by comparing stack pointers</text>
+<text x="36" y="302" font-size="13" fill="#4b5563">    and return addresses.</text>
+<text x="36" y="322" font-size="13" fill="#4b5563">2. Add the time spent to the pair (ticks of the time stamp counter).</text>
+<text x="36" y="342" font-size="13" fill="#4b5563">3. If the enter was recorded, write the exit event too.</text>
+<text x="700" y="352" font-size="12.5" fill="#4b5563">About 20 ns per call when it is only counted,</text>
+<text x="700" y="369" font-size="12.5" fill="#4b5563">more when an event is written.</text>
+</svg>

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: wideburst
+args: --runtime 25 --rounds 2000 --late 3
+after: 15
+# ---- expectations
+# The same burst 3 s after the start, after the start hold: 503,410 events lost before the runtime
+# counted its functions in a table big enough (kBigHotBits) and muted under the reader's pressure
+# (kPressureMuteCalls); 0 lost since (the common check).
+has: wideburst::Loader::load

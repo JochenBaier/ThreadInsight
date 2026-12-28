@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# Every cc_ function on every path of callorder (callorder\main.cpp) and its calls, as in callcounts.expected; also in the
+# order they are called ("exactorder"): the lines of one function's calls are in the order of its box.
+main = 1
+cc_visit_thread = 1
+cc_visit_thread > cc_visit = 12
+cc_visit_thread > cc_visit > cc_connect = 12
+cc_visit_thread > cc_visit > cc_login = 1
+cc_visit_thread > cc_visit > cc_read = 240
+cc_visit_thread > cc_visit > cc_backup = 1
+cc_visit_thread > cc_visit > cc_close = 12
+cc_visit_thread > cc_farewell = 1
+cc_check_thread = 1
+cc_check_thread > cc_measure = 200
+cc_check_thread > cc_measure > cc_enabled = 200
+cc_check_thread > cc_measure > cc_open = 20
+cc_check_thread > cc_measure > cc_open > cc_enabled = 20
+cc_check_thread > cc_measure > cc_open > cc_tune = 20
+cc_check_thread > cc_measure > cc_sample = 200
+cc_check_thread > cc_measure > cc_shut = 200
+cc_busy_thread = 1
+cc_busy_thread > cc_tick = 2000000
+cc_busy_thread > cc_tick > cc_enabled = 2000000
+cc_branch_thread = 1
+cc_branch_thread > cc_choose = 1000
+cc_branch_thread > cc_choose > cc_left = 500
+cc_branch_thread > cc_choose > cc_right = 500
+cc_branch_thread > cc_choose > cc_both = 1000
+cc_branch_thread > cc_choose > cc_rare = 1

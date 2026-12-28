@@ -1,0 +1,43 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- netstandard2.0 so it runs in the standalone viewer and inside VS 2022 (.NET Framework 4.8). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>ThreadInsight.Core</AssemblyName>
+    <AssemblyTitle>Thread::Insight - threads, calls and symbols of a program</AssemblyTitle>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <!-- OsBlock.CompareExchange: the mute table is written by the runtime and the viewer at once. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CoreChecks" />
+    <InternalsVisibleTo Include="StartChecks" />
+  </ItemGroup>
+
+  <!-- The build's version: the git commit (and "+changes" when a tracked file of the repository differs: the viewer's and the runtime's sources, not only this project's), and the build time. Shown in the text dumps. -->
+  <Target Name="LvVersion" BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo">
+    <Exec Command="git rev-parse --short HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="LvCommit" />
+    </Exec>
+    <Exec Command="git status --porcelain --untracked-files=no" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="LvChanged" />
+    </Exec>
+    <PropertyGroup>
+      <LvCommit Condition="'$(LvCommit)' == ''">unknown</LvCommit>
+      <LvChanged Condition="'$(LvChanged)' != ''">+changes</LvChanged>
+      <LvBuild>$(Version), $(LvCommit)$(LvChanged), built $([System.DateTime]::Now.ToString('yyyy-MM-dd HH:mm'))</LvBuild>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyAttribute Remove="System.Reflection.AssemblyMetadataAttribute" />
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>Build</_Parameter1>
+        <_Parameter2>$(LvBuild)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
+</Project>

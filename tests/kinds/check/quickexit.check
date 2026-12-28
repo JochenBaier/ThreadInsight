@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: quickexit
+args: --linger 40
+after: 20
+# ---- expectations
+# main is over in a moment; the dll's thread is started with _beginthreadex and stopped before
+# main returns (its kind had no box: only kinds with threads alive were looked at). After main the global objects' destructors run on its thread, outside
+# main: no box each (they were, as callbacks of a pool thread: a small program's page full of
+# them), only the one a thread is in now (the exit waits there).
+has: box (quickexit::Worker::run)
+has: box (PollThread)
+has: module quickdll.dll
+# (in main's box: the destructor after main, with the thread waiting in it)
+has: row   quickexit::Linger::~Linger  x
+not: box (quickexit::Settings::~Settings)
+not: box (quickexit::Registry::~Registry)

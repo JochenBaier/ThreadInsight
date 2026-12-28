@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: shortthreads
+args: --runtime 60
+# ---- expectations
+# A thread per connection; the handler's constructor before run() is no callback.
+has: box (server::ConnectionHandler::run)
+count: 0 0 ConnectionHandler::ConnectionHandler\) of kind

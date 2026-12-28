@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: syncwaits
+args: --runtime 40
+after: 20
+# ---- expectations
+# Waits once not seen: a mutex handed on, SignalObjectAndWait, a waitable timer, APCs.
+# The mutex: each thread's release wakes the other's WaitForSingleObject (also a release that fails, an attempt).
+has: ReleaseMutex  x
+has: [→ syncwaits::Booker::run ×
+has: [→ syncwaits::Auditor::run ×
+# SignalObjectAndWait: its signal (a part of its own) wakes the responder, the responder's SetEvent ends its wait.
+has: [← syncwaits::Responder::run SetEvent ×
+has: row   SignalObjectAndWait (signal)  x
+has: [← syncwaits::Requester::run SignalObjectAndWait (signal) ×
+# The timer: the ticker waits for time, named in its flow.
+treehas: syncwaits::Ticker::run → WaitForSingleObject (timer every 20 ms)
+# APCs: the ticker's QueueUserAPC wakes the worker's alertable SleepEx (the APCs run inside it).
+has: [← syncwaits::Ticker::run onTick() ×
+has: [→ syncwaits::ApcWorker::run ×
+# A second queuer; the worker's own APCs and its timer's completion routine run in its SleepEx too: not another thread's wake.
+has: [← syncwaits::Reporter::run QueueUserAPC ×
+not: [← syncwaits::ApcWorker::run
+# The one-shot timer set again each round (SetWaitableTimerEx).
+treehas: syncwaits::Reminder::run → WaitForSingleObject (timer once in 100 ms)

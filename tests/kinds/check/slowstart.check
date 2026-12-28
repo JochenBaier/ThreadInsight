@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# A slow first update (the first function names take 200 ms each, as on a PC whose virus scanner reads the symbol files), then
+# a thread started 4 s after the program's start: shown soon after it started. The viewer rested eight times as long as that
+# one update had taken, up to 10 s, and the thread came 10 s late.
+app: lateburst
+args: --runtime 30 --delay 4 --rounds 1
+slownames: 200,16
+after: 9
+# ---- expectations
+has: box (main)
+has: box (lateburst::Loader::run)

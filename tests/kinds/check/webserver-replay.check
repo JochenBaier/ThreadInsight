@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: webserver
+args: --runtime 60
+viewer: --stacks-animate --stacks-open-all
+# ---- expectations
+# The replay of a call (Animate all boxes) plays only the part of a box in the window: Session::run's
+# box, all calls opened, is taller than the window, so its replay ends at the window's bottom edge (or at its last
+# call in the window, when the first call below it is a lit [-] or a call made again: no move out to those) and
+# starts over; no move ends on a row outside the window. (RequestQueue::take's calls in the program's order
+# put a lit row there; the move to the edge: webserver-replay-up.)
+count: 1 1 replay Session::run: visits 1-.* ends at (the window's edge y \d+ toward .*|its last call in the window, .*)arrivals outside the window 0
+count: 0 0 arrivals outside the window [1-9]
+count: 0 0 wrong edge moves [1-9]
+count: 0 0 move ends outside the window [1-9]
+count: 0 0 largest jump (?!0\.0 px)

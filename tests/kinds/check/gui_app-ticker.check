@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: gui_app
+args: --ticker --runtime 60
+# ---- expectations
+# A logger thread with its own message queue gets a PostThreadMessage every 5 ms from a ticker. The
+# UI thread's GetMessageW is ended by the prime worker's PostMessage (and its timer), not by the
+# ticker's posts to the logger (all posts were one list: "link gui::Ticker::run -> wWinMain x457").
+has: box (gui::Logger::run)
+treecount: 1 9 link gui::PrimeWorker::run #\d+ -> wWinMain #\d+  PostMessageW
+treecount: 1 9 link gui::Ticker::run #\d+ -> gui::Logger::run
+treecount: 0 0 link gui::Ticker::run #\d+ -> wWinMain

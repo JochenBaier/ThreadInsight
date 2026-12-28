@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: pong
+args: --runtime 60
+viewer: --test-threads "pong::Player::run;left player>Only"
+# ---- expectations
+# The left player picked with "Only" in the players' Threads menu (8 s in; the clicks and what the menu listed:
+# %TEMP%\threadinsight-testthreads.log): the players' box stays one box, its rows show only the left player's calls.
+has: box (pong::Player::run): 
+not: of kind pong::Player::run · T
+treecount: 1 1 ^  pong::Player::run  threads 2 

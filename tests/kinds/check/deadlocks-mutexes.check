@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: deadlocks
+args: --what mutexes --runtime 60
+after: 15
+# ---- expectations
+# 5 threads in one deadlock on Win32 mutexes (made unnamed, named, by CreateMutexEx, and opened by name), and a guest that
+# waits for one of them without being in it. A mutex's owner is told only from the events (it took the mutex, did not
+# release it).
+count: 1 1 5 stuck \(deadlock\)
+count: 1 1 1 stuck \(blocked by a deadlock\)

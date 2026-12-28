@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# 300,000 calls a second, and 8 s of a global object's work before main, while a library's thread runs: the main thread is on
+# the page from the start. It came only when main ran, seconds after the library's thread. Not named after a function of its
+# start-up code ("Maps::loadTile", then ended).
+app: longstart
+args: --before 8 --runtime 20 --calls 300000
+after: 4
+# ---- expectations
+count: 1 1 ^  box \(main\): \(no recorded frames\) now 
+has: box (stationlib::Station::poll): now 1
+not: box (longstart::Maps
+not: box (T 

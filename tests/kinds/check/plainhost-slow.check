@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: plainhost
+args: --slow --runtime 20
+after: 14
+# ---- expectations
+# The DLL's global object takes 7 s: longer than the calls of a thread are held that ran only start-up code so far. Once in the
+# list, with its time and what it calls, though the thread calls into the DLL afterwards (it was there twice, the time unknown).
+has: init/exit of filter, before main (1):
+count: 1 1 ^  dynamic initializer for 'g_weights'  x1  7\.\d s  OS: Sleep
+has: box (Filter_Each)
+not: row   filter::Weights

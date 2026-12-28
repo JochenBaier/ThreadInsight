@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# The mouse moving over the page from the start on (--test-mouse): the threads are there at once all the same. Each new page
+# waited for the mouse to rest, up to 20 s, however quickly it was made: no thread showed that long.
+app: pong
+args: --runtime 30
+viewer: --test-mouse
+after: 6
+# ---- expectations
+has: box (wWinMain)
+has: box (pong::Game::run)
+has: box (pong::Player::run)

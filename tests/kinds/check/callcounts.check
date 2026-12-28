@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: callcounts
+args: --runtime 60
+# ---- expectations
+# Every call count of the cc_ functions, exactly as the source makes them (callcounts.expected): deep chains (deeper
+# than events are recorded), recursion, one callee from three callers, a muted function, threads that ended, a million
+# nested calls from four threads at once, and threads that hand work to each other (events in turn, a queue with a
+# semaphore and an event per batch, a token around a ring, fan out and in with a mutex and WaitForMultipleObjects).
+exact: callcounts.expected
+viewer: --dump-levels 300
+# The calls below a function: cc_setup's five of cc_config; the hot thread's million calls (counted, not recorded) in its
+# sum too. All of it over: none active.
+count: 1 1 ^\s+row   cc_setup  x1\b.*  below: 5 calls$
+count: 1 1 ^\s+frame cc_hot_thread  x1\b.*  below: 2000\d{3} calls$
+count: 0 0 calls, active$

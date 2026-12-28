@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: peers
+args: --busy 5 --runtime 60
+# ---- expectations
+# Workers that mostly wake each other, idle after 5 s: overdue at the snapshot, not stuck (a cycle by
+# kind names said "deadlock").
+has: box (peers::Pool::work)
+count: 0 0 \d+ stuck

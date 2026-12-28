@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: jobqueue
+args: --clerks --runtime 60
+# ---- expectations
+# LogOn once, then four kinds of print picked at random (alternatives); Labels prints ×10 in a loop.
+has: app::Clerk::LogOn
+has: app::Clerk::Letter  x
+has: app::Clerk::Photo  x
+has: app::Clerk::Invoice  x
+has: app::Clerk::Labels  x
+has: loop arrow ×10

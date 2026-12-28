@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: manypairs
+args: --runtime 40
+after: 25
+# ---- expectations
+# Threads with far more pairs than the runtime's table held before (32,768 per thread; Godot's main thread has 195,000):
+# main has 409,600; the tables grow on demand, no call goes uncounted.
+count: 1 1 ^calls not counted \(no room in a thread's pair table\): 0$
+has: box (main)
+has: box (manypairs::Small::run)
+# A thread that takes the slot of one with 200,000 pairs (Big::run, ended): named after its own pairs, not the old ones.
+has: box (manypairs::After::run)

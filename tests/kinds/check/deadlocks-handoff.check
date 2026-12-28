@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: deadlocks
+args: --what handoff --runtime 60
+after: 15
+# ---- expectations
+# The second owner of a critical section that two threads waited for: read from the program (the runtime's table still
+# names the first one, and no deadlock was found).
+count: 2 2 1 stuck \(deadlock\)
+count: 2 2 \d+ stuck

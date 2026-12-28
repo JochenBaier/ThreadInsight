@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: plainhost
+args: --quiet --runtime 4
+after: 10
+# ---- expectations
+# The same, the thread that loads the DLL never calls into it: it runs nothing but the DLL's start-up code (no kind, no tree).
+has: init/exit of filter, before main (1):
+has: dynamic initializer for 'g_weights'  x1
+has: init/exit of filter, after main (1):

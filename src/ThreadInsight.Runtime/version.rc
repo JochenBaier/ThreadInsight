@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Jochen Baier
+
+// The DLL's details in Windows (its properties). version.h: made by build.cmd, with the extension's version.
+#include <winver.h>
+#include "version.h"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION TI_VERSION
+PRODUCTVERSION TI_VERSION
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+BEGIN
+	BLOCK "StringFileInfo"
+	BEGIN
+		BLOCK "040904B0" // US English, Unicode
+		BEGIN
+			VALUE "CompanyName", "Thread::Insight"
+			VALUE "FileDescription", "Thread::Insight - runtime with the hooks, for Debug builds"
+			VALUE "FileVersion", TI_VERSION_TEXT
+			VALUE "InternalName", "ThreadInsightRuntime"
+			VALUE "LegalCopyright", "Copyright (c) 2026 Jochen Baier"
+			VALUE "OriginalFilename", "ThreadInsightRuntime.dll"
+			VALUE "ProductName", "Thread::Insight"
+			VALUE "ProductVersion", TI_VERSION_TEXT
+		END
+	END
+	BLOCK "VarFileInfo"
+	BEGIN
+		VALUE "Translation", 0x409, 1200
+	END
+END

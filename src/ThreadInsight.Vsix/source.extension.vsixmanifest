@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+  <Metadata>
+    <Identity Id="ThreadInsight.dadb0976-18c6-43b2-9bef-370930341376" Version="0.1.0" Language="en-US" Publisher="Thread::Insight" />
+    <DisplayName>Thread::Insight</DisplayName>
+    <Description xml:space="preserve">A live call-stack viewer for C++ programs: where all threads are now, what they wait for, who wakes whom. Start with Thread::Insight builds the startup project with it, opens the viewer and starts the program. For Debug builds, x64.</Description>
+    <MoreInfo>https://github.com/JochenBaier/ThreadInsight</MoreInfo>
+    <License>LICENSE.txt</License>
+    <GettingStartedGuide>https://github.com/JochenBaier/ThreadInsight/blob/main/docs/GUIDE.md</GettingStartedGuide>
+    <Icon>ThreadInsight.png</Icon>
+    <PreviewImage>ThreadInsightPreview.png</PreviewImage>
+    <Tags>C++, threads, multithreading, call stack, call tree, deadlock, debugging, profiling, tracing, concurrency</Tags>
+  </Metadata>
+  <Installation>
+    <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,19.0)">
+      <ProductArchitecture>amd64</ProductArchitecture>
+    </InstallationTarget>
+    <InstallationTarget Id="Microsoft.VisualStudio.Pro" Version="[17.0,19.0)">
+      <ProductArchitecture>amd64</ProductArchitecture>
+    </InstallationTarget>
+    <InstallationTarget Id="Microsoft.VisualStudio.Enterprise" Version="[17.0,19.0)">
+      <ProductArchitecture>amd64</ProductArchitecture>
+    </InstallationTarget>
+  </Installation>
+  <Dependencies>
+    <Dependency Id="Microsoft.Framework.NDP" DisplayName="Microsoft .NET Framework" d:Source="Manual" Version="[4.7.2,)" />
+  </Dependencies>
+  <Prerequisites>
+    <Prerequisite Id="Microsoft.VisualStudio.Component.CoreEditor" Version="[17.0,19.0)" DisplayName="Visual Studio core editor" />
+    <Prerequisite Id="Microsoft.VisualStudio.Component.VC.Tools.x86.x64" Version="[17.0,19.0)" DisplayName="MSVC C++ x64/x86 build tools" />
+  </Prerequisites>
+  <Assets>
+    <Asset Type="Microsoft.VisualStudio.VsPackage" d:Source="Project" d:ProjectName="%CurrentProject%" Path="|%CurrentProject%;PkgdefProjectOutputGroup|" />
+    <Asset Type="Microsoft.VisualStudio.MefComponent" d:Source="Project" d:ProjectName="%CurrentProject%" Path="|%CurrentProject%|" />
+  </Assets>
+</PackageManifest>

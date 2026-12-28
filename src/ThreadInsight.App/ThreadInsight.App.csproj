@@ -1,0 +1,39 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Jochen Baier -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- x64: reads modules and symbols of 64-bit target processes. .NET 10: a fast runtime, and
+       WPF may draw with the graphics card over Remote Desktop. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>ThreadInsight</AssemblyName>
+    <!-- The name as shown (Task Manager, the file's properties); files, folders and build settings have no "::". -->
+    <AssemblyTitle>Thread::Insight</AssemblyTitle>
+    <!-- Also every window's (WPF takes the program's where a window names none). Drawn by ..\icon\Make-Icon.ps1. -->
+    <ApplicationIcon>ThreadInsight.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Over Remote Desktop WPF draws in software unless this is set: a large page scrolled at 16 frames/s there. -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Media.EnableHardwareAccelerationInRdp" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThreadInsight.Core\ThreadInsight.Core.csproj" />
+    <ProjectReference Include="..\ThreadInsight.Diagram\ThreadInsight.Diagram.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="ThreadInsight.ico;guide\*.png" />
+    <!-- The ribbon (MIT). The notices and the original licence file of each
+         part go with the viewer, About shows them. -->
+    <PackageReference Include="Fluent.Ribbon" Version="11.0.2" />
+    <None Update="THIRD-PARTY-NOTICES.txt;licenses\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

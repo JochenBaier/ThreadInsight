@@ -1,0 +1,15 @@
+﻿# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+app: longcall
+args: --crunch 50
+# ---- expectations
+# crunch() computes for 50 s and is still running at the snapshot (30 s): busy all along. Only calls
+# that ended counted (its busy share was 0 until it returned).
+has: box (main)
+treecount: 1 9 crunch  #\d+ .*busy (9\d|100)[.,]\d\d %
+# A thread that never runs hooked code: listed with its start function and name (it was on no page).
+count: 1 1 ^threads without recorded calls: [1-9]\d*: .*\("Idle"\)
+# A thread that left with ExitThread inside leaveEarly: no busy time after its end.
+treecount: 1 9 leaveEarly  #
+treecount: 0 0 leaveEarly  #\d+ .*busy ([1-9]\d?|100)[.,]\d\d %

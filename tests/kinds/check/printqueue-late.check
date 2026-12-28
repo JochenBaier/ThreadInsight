@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jochen Baier
+
+# printqueue after 80 s: the timer handler's box (short calls, no OS call, every 100 ms) stays in
+# use, not grey (it was grey once: own frames between the io thread's entry and io_context::run).
+app: printapp
+args: --runtime 120
+after: 80
+# ---- expectations
+has: print::Printer::HandleTimer
+count: 0 0 box \(boost::asio::detail::wait_handler::do_complete\).*grey
