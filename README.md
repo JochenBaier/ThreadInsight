@@ -6,7 +6,8 @@
 
 <img src="docs/images/screenshot.png" alt="Thread::Insight viewer screenshot" width="760" />
 
-[Watch the Thread::Insight demo](docs/media/threadinsight-demo-captioned.mp4)
+## Demo video
+https://github.com/user-attachments/assets/34dbcac2-25ab-4c36-9380-32c62b0e3684
 
 ## Features
 
