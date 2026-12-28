@@ -1,10 +1,10 @@
-<img src="ThreadInsight_Logo_big.png" alt="Thread::Insight" width="520" />
+<img src="ThreadInsight_Logo_big.png" alt="Thread::Insight" width="800" />
 
 # Thread::Insight - Visual Studio Extension
 
 **See what every thread of your C++ program is doing, live — where each thread is, what it waits for, who wakes it up, and which locks, files, and sockets it uses.**
 
-<img src="docs/images/screenshot.png" alt="Thread::Insight viewer screenshot" width="760" />
+<img src="docs/images/screenshot.png" alt="Thread::Insight viewer screenshot" width="1000" />
 
 ## Demo video
 https://github.com/user-attachments/assets/34dbcac2-25ab-4c36-9380-32c62b0e3684
