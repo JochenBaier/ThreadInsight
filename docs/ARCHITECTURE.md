@@ -2,7 +2,7 @@
 
 An overview for new readers of the code. The names in brackets are files and functions to search for.
 
-Colours in the pictures: **blue** is your program, **green** is shared memory, **orange** is the viewer.
+Colors in the pictures: **blue** is your program, **green** is shared memory, **orange** is the viewer.
 
 ## Overview
 

@@ -69,7 +69,7 @@ The viewer has the same picture in **Help > Workspace guide**.
 - **Times** include the cost of recording. For functions with many small calls they are much too high.
 - **Exceptions and fibers:** a call right after a caught exception or a fiber switch can be shown below the wrong function.
 - **Thread pool:** all threads of the Windows thread pool are in one box, also those of private pools. One that ended within a moment can have a box of its own.
-- **Reloaded DLLs:** a DLL built again and loaded at the same address adds its calls to those of the old one.
+- **Rebuilt DLLs:** a DLL that is rebuilt and loaded again while the program runs is shown with its new functions. At the same address, some call counts can include those of the old build, and what was muted there stays muted.
 - **C++17 lambdas** are named after the function above them in the file. In a file included twice, this can be the wrong one.
 
 How it works inside: [ARCHITECTURE.md](ARCHITECTURE.md).

@@ -15,7 +15,7 @@ https://github.com/user-attachments/assets/34dbcac2-25ab-4c36-9380-32c62b0e3684
 - **Clickable inter-thread links:** Jump directly between threads that start, signal, or wake each other.
 - **Deadlock detection:** Automatically highlights deadlocks and threads stuck waiting on locks or events.
 - **Per-thread I/O:** Lists the files and sockets each thread reads from and writes to.
-- **Static initialization & shutdown:** Shows global constructors and destructors that run before `main`, at shutdown.
+- **Static initialization & shutdown:** Shows global constructors and destructors that run before `main`, at shutdown, or when a DLL is loaded.
 - **Non-intrusive attach:** Attach at startup or while the program is running, without pausing it.
 - **Low overhead:** ~3 ns per call without the viewer, ~20–150 ns while attached.
 
