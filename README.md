@@ -32,7 +32,7 @@ Release builds are refused on purpose, so that Thread::Insight builds never reac
 
 ## Installation & usage
 
-1. Download `ThreadInsight.vsix` from the [Releases](https://github.com/JochenBaier/ThreadInsight/releases) page, close Visual Studio, and double-click the file.
+1. Install Thread::Insight from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=JochenBaier.ThreadInsight). Or download `ThreadInsight.vsix` from the [Releases](https://github.com/JochenBaier/ThreadInsight/releases) page, close Visual Studio, and double-click the file.
 2. Open your C++ solution. The Thread::Insight toolbar appears. If it does not, turn on **View → Toolbars → Thread::Insight**.
 3. Click **Start with Thread::Insight**. It builds your program with Thread::Insight, opens the viewer, and starts the program.
 4. In the viewer, click a thread on the left to see its box.
